@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Pulse",
+  "description": "Tab volume • 10-band EQ • RU / EN",
+  "version": "1.6.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "tabs",
+    "activeTab",
+    "favicon"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pulse"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://xsite-alt.github.io/Pulse/*"
+      ],
+      "js": [
+        "site.js"
+      ]
+    }
+  ]
+}

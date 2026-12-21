@@ -1,0 +1,61 @@
+const labels={
+ 'youtube.com':'YouTube','youtu.be':'YouTube','music.youtube.com':'YouTube Music','twitch.tv':'Twitch','spotify.com':'Spotify','chatgpt.com':'ChatGPT','discord.com':'Discord','netflix.com':'Netflix','soundcloud.com':'SoundCloud','tiktok.com':'TikTok','primevideo.com':'Prime Video','apple.com':'Apple','music.apple.com':'Apple Music','instagram.com':'Instagram','x.com':'X','google.com':'Google','meet.google.com':'Google Meet','facebook.com':'Facebook','telegram.org':'Telegram','reddit.com':'Reddit','github.com':'GitHub','vimeo.com':'Vimeo','max.com':'Max','megogo.net':'MEGOGO','kick.com':'Kick','disneyplus.com':'Disney+'
+}
+function brand(h){
+ const parts=h.toLowerCase().replace(/^www\./,'').split('.')
+ for(let k=0;k<parts.length-1;k++){
+   const key=parts.slice(k).join('.')
+   if(Object.hasOwn(labels,key))return labels[key]
+ }
+ const suffix=/^(co|com|org|net|gov)$/.test(parts.at(-2))&&parts.length>2
+ const root=parts.at(suffix?-3:-2)||parts[0]||'Pulse'
+ return root.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase())
+}
+function icon(el,t){
+ el.textContent=brand(host(t.url))[0]
+ if(!chrome.runtime.getURL||!/^https?:/.test(t.url))return
+ const img=new Image()
+ img.alt=''
+ img.onload=()=>el.replaceChildren(img)
+ img.src=chrome.runtime.getURL('_favicon/')+'?pageUrl='+encodeURIComponent(t.url)+'&size=32'
+}
+const extraEQ={
+ music:[2,2,1,0,-1,0,1,1,2,1],movie:[4,3,1,-1,-1,1,2,2,1,0],
+ games:[-2,-2,-1,0,1,2,3,2,1,0],podcast:[-7,-5,-2,0,1,2,2,1,-1,-3]
+}
+const moreEN={'Стабилизация':'Stabilize','Звук':'Sound','Баланс':'Balance','Центр':'Center','Сохранить':'Save','Применить':'Apply','Удалить':'Delete','Акцент':'Accent','Голубой':'Blue','Фиолетовый':'Violet','Мятный':'Mint','Серебристый':'Silver','Визуализация':'Visualizer','Волна':'Wave','Спектр':'Spectrum','Частицы':'Particles','Минимализм':'Minimal','Эко-режим':'Eco mode'}
+let library
+function soundPanel(){
+ $('#stable').title=tr('Усиливает тихие фрагменты и приглушает громкие','Raises quiet passages and softens loud ones')
+ $('#stable').onclick=()=>change({stable:!s.stable})
+ $('#balance').oninput=e=>change({balance:+e.target.value})
+ $('#center').onclick=()=>change({balance:0})
+ $('#presetName').placeholder=tr('Название пресета','Preset name')
+ Object.entries(extraEQ).forEach(([mode,eq],i)=>{
+   const b=button(tr(['Музыка','Кино','Игры','Подкаст'][i],['Music','Movies','Games','Podcast'][i]),()=>change({mode,eq}))
+   b.dataset.mode=mode
+   $('#extra').append(b)
+ })
+ const picker=$('#myEQ')
+ function render(name){
+   const names=Object.keys(library)
+   picker.replaceChildren(...names.map(n=>new Option(n,n)))
+   if(name)picker.value=name
+   if(!names.length)picker.add(new Option(tr('Нет пресетов','No presets'),''))
+   picker.disabled=$('#applyEQ').disabled=$('#removeEQ').disabled=!names.length
+ }
+ $('#storeEQ').onclick=async()=>{
+   const name=$('#presetName').value.trim()
+   if(!name){$('#presetName').focus();return}
+   library[name]={strength:s.strength,eq:[...s.eq],balance:s.balance,stable:s.stable,mode:s.mode}
+   await chrome.storage.local.set({library})
+   $('#presetName').value=''
+   render(name)
+ }
+ $('#applyEQ').onclick=()=>change(library[picker.value])
+ $('#removeEQ').onclick=async()=>{
+   delete library[picker.value]
+   await chrome.storage.local.set({library});render()
+ }
+ render()
+}

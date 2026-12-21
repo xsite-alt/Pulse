@@ -1,0 +1,285 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Pulse — Расширение для Chrome</title>
+<meta name="description" content="Громкость от 0 до 300%, микшер вкладок и эквалайзер. Скачай или обнови Pulse для Chrome.">
+<meta property="og:type" content="website"><meta property="og:title" content="Pulse — Расширение для Chrome">
+<meta property="og:description" content="Управляй звуком вкладок, выравнивай громкость и сохраняй настройки для каждого сайта.">
+<meta property="og:url" content="https://xsite-alt.github.io/Pulse/">
+<meta property="og:image" content="https://xsite-alt.github.io/Pulse/assets/pulse.jpg">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="ICON_URL">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c1017;--panel:#161c26;--ink:#f4f7fc;--dim:#aab6c9;--blue:#97d2ff;--border:#303a49;--tint:#203348;--button:#0c1b29}
+:root.light{color-scheme:light;--bg:#edf3fa;--panel:#fff;--ink:#192338;--dim:#526581;--blue:#1761b7;--border:#d7e0ea;--tint:#e9f3ff;--button:#fff}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,var(--tint),transparent 65%),var(--bg);color:var(--ink);font:15px/1.6 -apple-system,'Segoe UI',Arial,sans-serif;min-height:100vh;display:grid;align-content:center;padding:26px}
+main{width:min(920px,100%);margin:auto}
+header,footer,.row,.buttons{display:flex;align-items:center;gap:10px}
+header{margin:0 2px 24px;font-weight:650;font-size:23px;letter-spacing:-1px}
+#logo{width:38px;border-radius:12px}
+button{font:inherit;color:var(--ink);cursor:pointer;border:0;background:var(--tint);padding:10px 15px;border-radius:13px;font-weight:600}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait}
+#theme{margin-left:auto;font-size:13px;border-radius:24px;font-weight:500}
+section{display:grid;grid-template-columns:40% 1fr;border-radius:28px;overflow:hidden;background:var(--panel);border:1px solid var(--border);box-shadow:0 25px 65px #0001}
+aside{position:relative;padding:35px 30px;background:linear-gradient(155deg,#20354e,#131f32 70%);color:#f2f8ff}
+aside span{font-weight:500;color:#a3d7ff}
+h1{font-size:45px;letter-spacing:-2px;margin:0;line-height:1.18}
+aside svg{width:calc(100% + 60px);margin:12px -30px 17px;display:block}
+h3{font-size:16px;margin:0 0 10px}
+ul{padding:0;list-style:none;margin:0}
+li{display:flex;align-items:baseline;gap:10px;margin:12px 0;font-size:14px;color:#d0dced}
+li:before{content:'✓';color:#91d1ff}
+article{padding:35px 36px;min-width:0}
+nav{display:flex;gap:6px}
+nav span{flex:1;border-top:3px solid var(--border);padding-top:7px;font-size:12px;color:var(--dim)}
+nav .active{border-color:var(--blue);color:var(--blue)}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.8px;margin:30px 0 12px}
+p,footer,small{color:var(--dim)}
+p{margin:0 0 17px;overflow-wrap:anywhere}
+#info{padding:13px 16px;background:var(--bg);border-radius:15px;font-size:14px;margin-bottom:17px}
+.row{justify-content:space-between;gap:12px;padding:4px 0}
+.row span{color:var(--dim)}
+b{overflow-wrap:anywhere;text-align:right;font-weight:600}
+#run{background:var(--blue);color:var(--button);flex:1;padding:14px 12px}
+.buttons{margin:18px 0 10px}
+small{display:block;font-size:12px}
+details{margin:16px 0 0;font-size:13px;color:var(--dim)}
+summary{cursor:pointer;color:var(--blue)}
+details p{margin:9px 0}
+footer{justify-content:space-between;font-size:13px;margin:17px 4px}
+progress{width:100%;accent-color:var(--blue)}
+#files{max-height:140px;overflow:auto;white-space:pre-wrap}
+code{color:var(--blue);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){body{padding:13px}header{margin:2px 0 12px}section{grid-template-columns:1fr}aside,article{padding:22px}aside svg{position:absolute;right:0;top:22px;width:42%;margin:0}aside h3,ul{display:none}h1{font-size:34px}footer{flex-wrap:wrap}h2{margin-top:18px}.buttons{flex-wrap:wrap}}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+header a{font-size:14px;letter-spacing:0;font-weight:500;color:var(--dim);margin-left:14px}
+header{margin-bottom:28px}
+#home{display:block;background:transparent;border:0;box-shadow:none;overflow:visible}
+#splash{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:32px;padding:34px 0 45px}
+#splash h1{font-size:clamp(38px,5.2vw,66px);line-height:1.03;letter-spacing:-.05em;margin:18px 0}
+#splash h1 span{color:var(--blue)}
+#splash p{font-size:17px;max-width:415px}
+#splash .eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--border);border-radius:18px;font-size:12px;color:var(--dim)}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#65e1b8}
+#download{background:var(--blue);color:var(--button);padding:14px 21px;border-radius:14px;font-weight:600}
+#download:hover{text-decoration:none;filter:brightness(1.07)}
+#update{padding:14px 19px}
+#demo{max-width:396px;width:100%;justify-self:end;text-align:center;background:linear-gradient(145deg,var(--tint),var(--panel) 60%);border:1px solid var(--border);padding:22px 25px;border-radius:30px;box-shadow:0 24px 65px #0002;position:relative}
+#demo .row{font-size:14px}
+#demo output{font-size:60px;line-height:1.2;letter-spacing:-3px;font-weight:600}
+#demo output span{font-size:25px;color:var(--blue);letter-spacing:0}
+#demo svg{width:100%;height:61px;display:block}
+#demo input{appearance:none;display:block;width:100%;margin:18px 0 12px;height:7px;cursor:pointer;border-radius:9px;background:linear-gradient(to right,var(--blue) var(--fill,50%),var(--border) var(--fill,50%))}
+#demo input::-webkit-slider-thumb{appearance:none;background:#fff;border-radius:50%;width:19px;height:19px;box-shadow:0 1px 6px #0005}
+#demo .row>span{font-size:12px}
+#demo small{margin-top:15px}
+#demo button{width:38px;height:38px;line-height:1;padding:0;font-size:19px;border-radius:50%}
+#demo .row:first-child{margin-bottom:16px}
+#demo b{display:flex;align-items:center;gap:8px}
+#demo b:before{content:'▶︎';display:grid;place-items:center;color:white;background:#e83443;font-size:10px;width:23px;height:16px;border-radius:5px}
+#install{border:1px solid var(--border);border-radius:22px;padding:22px 26px;background:var(--panel)}
+#install h2{margin:0 0 15px;font-size:21px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.steps p{font-size:14px;margin:6px 0}
+.steps b{font-size:15px}
+.steps button{padding:6px 10px;font-size:12px;color:var(--blue)}
+#chromePage{font-size:13px;margin:14px 0 0}
+#home[hidden],section[hidden]{display:none!important}
+#top{cursor:pointer}
+@media(max-width:760px){#splash{grid-template-columns:1fr;padding:4px 0 22px;gap:18px}#demo{justify-self:center}header{gap:6px}header a{margin-left:5px;font-size:12px}.steps{grid-template-columns:1fr;gap:16px}#splash p{font-size:15px}#download,#update{font-size:14px;padding:12px}#theme{font-size:12px;padding:8px}#top{font-size:20px}header img{max-width:30px;height:auto}}
+</style>
+<main>
+<header><img id="logo" alt=""><strong id="top">Pulse</strong><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme">Светлая тема</button></header>
+<section id="home">
+<div id="splash"><div>
+<span class="eyebrow">Pulse 1.6 · Расширение для Chrome</span>
+<h1>Свой звук<br><span>для каждой<br>вкладки.</span></h1>
+<p>Приглуши музыку, сделай речь разборчивее и оставь звук только у нужной вкладки.</p>
+<div class="buttons"><a id="download" href="ZIP_URL" download="Pulse-1.6.zip">Скачать ZIP ↓</a><button id="update">Обновить Pulse</button></div>
+<small>Chrome 116+ на компьютере · Без аккаунта</small>
+</div>
+<div id="demo"><div class="row"><b>YouTube</b><span>Демонстрация</span></div>
+<div class="row"><button id="minus" aria-label="Тише">−</button><output>100<span>%</span></output><button id="plus" aria-label="Громче">+</button></div>
+<svg viewBox="0 0 360 115" id="demoLines" aria-hidden="true"></svg>
+<input type="range" id="slider" min="0" max="400" value="200" aria-label="Демонстрация умной шкалы">
+<div class="row"><span>0%</span><span>50%</span><span>100%</span><span>200%</span><span>300%</span></div>
+<small>Попробуй шкалу. Звук в браузере не изменится.</small></div></div>
+<div id="install"><h2>Как установить Pulse</h2><div class="steps">
+<div><b>01　Распакуй архив</b><p>Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.</p></div>
+<div><b>02　Открой расширения</b><p>Вставь адрес в Chrome и включи режим разработчика.</p><button id="copy">Скопировать chrome://extensions</button></div>
+<div><b>03　Подключи Pulse</b><p>Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.</p></div>
+</div></div></section>
+<section id="updater" hidden>
+<aside><span>Обновление для Chrome</span><h1>Pulse 1.6</h1>
+<svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
+<h3>Что нового в 1.6</h3><ul><li>Можно оставить звук только у текущей вкладки.</li><li>У каждой звучащей вкладки есть кнопка отключения звука.</li><li>Громкость подключённых вкладок регулируется из одного окна.</li></ul>
+</aside>
+<article><nav><span>01　Папка</span><span>02　Проверка</span><span>03　Готово</span></nav>
+<h2 id="heading"></h2><p id="message" role="status"></p>
+<div id="info"></div>
+<details id="diff" hidden><summary>Изменения по файлам</summary><div id="files"></div></details>
+<progress hidden></progress>
+<div class="buttons"><button id="run"></button><button id="back" hidden>Другая папка</button></div>
+<small id="note"></small>
+<details><summary>Как найти папку Pulse?</summary><p>Открой <code>chrome://extensions</code>, включи режим разработчика и нажми «Подробнее» у Pulse. Сверь путь и выбери папку с файлом manifest.json. Если папку удалили, создай пустую по прежнему пути.</p></details>
+</article></section>
+<button id="chromePage" hidden>Открыть chrome://extensions ↗︎</button><footer><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
+<script>
+const bundle=PAYLOAD
+const $=id=>document.getElementById(id),btn=$('run'),bar=document.querySelector('progress')
+$('logo').src='data:image/png;base64,'+bundle['icon.png']
+$('theme').onclick=()=>{$('theme').textContent=document.documentElement.classList.toggle('light')?'Тёмная тема':'Светлая тема'}
+for(let i=0;i<19;i++){
+ const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+ line.setAttribute('d','M-4 68 C 63 '+(45+i*3)+' 79 '+(155-i*7)+' 151 65 S 224 '+(9+i*7)+' 274 65 S 337 '+(21+i*4)+' 364 67')
+ line.setAttribute('opacity',.18+i*.029)
+ $('lines').append(line)
+}
+const names=Object.keys(bundle).sort((a,b)=>Number(a==='manifest.json')-Number(b==='manifest.json'))
+const bytes=name=>Uint8Array.from(atob(bundle[name]),c=>c.charCodeAt(0))
+const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
+let folder,original,phase,version
+function screen(step,title,msg,rows,label,note){
+ phase=step
+ document.querySelectorAll('nav span').forEach((e,i)=>e.classList.toggle('active',i<=step))
+ $('heading').textContent=title;$('message').textContent=msg
+ $('info').replaceChildren()
+ for(const [left,right] of rows){
+   const row=document.createElement('div');row.className='row'
+   const key=document.createElement('span'),val=document.createElement('b')
+   key.textContent=left;val.textContent=right;row.append(key,val);$('info').append(row)
+ }
+ $('diff').hidden=true;$('diff').open=false
+ btn.textContent=label;$('back').hidden=step!==1;$('note').textContent=note
+}
+function start(error){
+ original=null
+ screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','1.6.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
+}
+function done(clean){
+ original=null
+ screen(2,clean?'Файлы Pulse 1.6 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','1.6.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
+ $('back').hidden=false
+}
+async function get(name){
+ try{
+   const file=await (await folder.getFileHandle(name)).getFile()
+   if(file.size>4000000)throw Error('Необычный размер файла '+name+'. Обновление остановлено.')
+   return new Uint8Array(await file.arrayBuffer())
+ }catch(e){if(e.name==='NotFoundError')return null;throw e}
+}
+async function put(name,data){
+ const file=await folder.getFileHandle(name,{create:true})
+ const writer=await file.createWritable()
+ try{await writer.write(data);await writer.close()}catch(e){await writer.abort().catch(()=>{});throw e}
+ if(!equal(await get(name),data))throw Error('Ошибка проверки '+name)
+}
+async function selectFolder(){
+ folder=await window.showDirectoryPicker({id:'pulse',mode:'readwrite'})
+ const old=await get('manifest.json')
+ version=''
+ if(old){
+   let m
+   try{m=JSON.parse(new TextDecoder().decode(old))}catch{throw Error('Повреждён manifest.json. Проверь путь и распакуй ZIP в прежнюю папку.')}
+   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^1\.([0-5]\.\d+|6\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–1.6.0. Ничего не изменено.')
+   version=m.version
+ }else{
+   for await(const item of folder.keys()){
+     if(!names.includes(item))throw Error('Нет manifest.json. Выбери исходную папку Pulse, а не родительскую папку.')
+   }
+   const js=await get('popup.js')
+   if(js&&!new TextDecoder().decode(js).includes('function ticks()'))throw Error('Не удалось распознать Pulse. Проверь путь.')
+   if(!js){for await(const item of folder.keys())throw Error('Нет manifest.json и popup.js. Проверь путь или используй пустую папку по прежнему пути.')}
+ }
+ const backup={}
+ for(const n of names)backup[n]=await get(n)
+ const missing=names.filter(n=>!backup[n])
+ const diff=names.filter(n=>backup[n]&&!equal(bytes(n),backup[n]))
+ if(!missing.length&&!diff.length)return done(true)
+ original=backup
+ const repair=!version||version==='1.6.0'
+ screen(1,repair?'Восстановить Pulse?':'Обновить до 1.6?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','1.6.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 1.6','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
+ $('files').textContent=[...missing.map(n=>'＋ '+n),...diff.map(n=>'↻ '+n)].join('\n')
+ $('diff').hidden=false
+}
+async function install(){
+ const changed=[]
+ bar.hidden=false;bar.max=names.length;bar.value=0
+ btn.textContent='Установка…'
+ try{
+   for(const n of names){
+     const current=await get(n)
+     if((current===null)!==(original[n]===null)||(current&&!equal(current,original[n])))throw Error('Файл изменился. Повтори выбор папки.')
+     const data=bytes(n)
+     if(!current||!equal(current,data)){
+       changed.push(n)
+       await put(n,data)
+     }
+     bar.value++
+   }
+   for(const n of names)if(!equal(await get(n),bytes(n)))throw Error('Ошибка проверки '+n)
+ }catch(e){
+   let failed=false
+   for(const name of changed.reverse()){
+     try{
+       if(original[name])await put(name,original[name])
+       else if(await get(name))await folder.removeEntry(name)
+     }catch{failed=true}
+   }
+   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 1.6 в прежнюю папку.':e.message+' Обновление не применено.')
+ }finally{bar.hidden=true}
+ done(false)
+}
+$('back').onclick=()=>start()
+btn.onclick=async()=>{
+ if(phase===2){
+   try{await navigator.clipboard.writeText('chrome://extensions');btn.textContent='Адрес скопирован'}
+   catch{$('note').textContent='Скопируй адрес вручную — chrome://extensions'}
+   return
+ }
+ btn.disabled=$('back').disabled=true
+ try{
+   if(phase===1)await install()
+   else await selectFolder()
+ }catch(e){
+   if(e.name==='AbortError')start()
+   else start(e.name==='NotAllowedError'?'Chrome не предоставил доступ. Выбери папку Pulse и разреши запись.':e.message)
+ }finally{btn.disabled=$('back').disabled=false}
+}
+const lines=$('lines').parentNode.cloneNode(true)
+lines.querySelector('linearGradient').id='g2'
+lines.querySelector('g').removeAttribute('id')
+lines.setAttribute('preserveAspectRatio','none');lines.querySelector('g').setAttribute('stroke','url(#g2)')
+$('demoLines').replaceWith(lines)
+const slider=$('slider')
+function showVolume(){
+ const v=+slider.value,vol=Math.round(v<=200?v/2:v-100)
+ document.querySelector('output').firstChild.data=vol
+ slider.style.setProperty('--fill',v/4+'%')
+ slider.setAttribute('aria-valuetext',vol+'%')
+ lines.style.transform='scaleY('+(.13+Math.min(1.35,vol/120))+')'
+ lines.style.width='100%';lines.style.height='61px';lines.style.display='block'
+}
+slider.oninput=showVolume
+for(const [id,delta] of [['plus',5],['minus',-5]])$(id).onclick=()=>{
+ const vol=+document.querySelector('output').firstChild.data+delta
+ slider.value=vol<=100?vol*2:vol+100;showVolume()
+}
+showVolume()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('chrome://extensions');$('copy').textContent='Адрес скопирован'}catch{$('copy').textContent='chrome://extensions'}}
+function route(){
+ const update=location.hash==='#update'||(!location.hash&&location.protocol==='file:'&&location.pathname.includes('Pulse-Update'))
+ $('updater').hidden=!update;$('home').hidden=update
+ $('navLink').href=update?'#home':'#update'
+ $('navLink').textContent=update?'← К скачиванию':'Обновление и восстановление'
+}
+$('top').onclick=()=>location.hash='home'
+$('update').onclick=()=>location.hash='update'
+window.addEventListener('hashchange',route)
+route()
+start()
+if(!window.showDirectoryPicker){btn.disabled=true;$('message').textContent='Скачай этот файл и открой его в настольном Chrome. Если выбор папки недоступен, используй ZIP.'}
+</script></html>
