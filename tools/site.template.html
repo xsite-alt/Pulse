@@ -90,23 +90,119 @@ header{margin-bottom:28px}
 #home[hidden],section[hidden]{display:none!important}
 #top{cursor:pointer}
 @media(max-width:760px){#splash{grid-template-columns:1fr;padding:4px 0 22px;gap:18px}#demo{justify-self:center}header{gap:6px}header a{margin-left:5px;font-size:12px}.steps{grid-template-columns:1fr;gap:16px}#splash p{font-size:15px}#download,#update{font-size:14px;padding:12px}#theme{font-size:12px;padding:8px}#top{font-size:20px}header img{max-width:30px;height:auto}}
+body{display:block;padding:0 24px;background:radial-gradient(ellipse 70% 650px at 72% 8%,color-mix(in srgb,var(--tint) 74%,transparent),transparent),var(--bg);overflow-x:clip}
+main{width:min(1100px,100%);min-width:0}
+header{display:grid;grid-template-columns:1fr auto 1fr;margin:0;padding:24px 0;border-bottom:1px solid var(--border)}
+#top,.actions,.switch,.primary,#sources,#presets{display:flex;align-items:center;gap:10px}
+header a{margin:0}#top{font-size:24px;font-weight:700;letter-spacing:-1px;color:var(--ink);justify-self:start}
+.actions{justify-self:end;gap:22px}
+#theme{font:24px/1 Arial;padding:0;width:39px;height:39px;background:var(--panel);border:1px solid var(--border)}
+.switch,#sources,#presets{border-radius:30px;background:color-mix(in srgb,var(--bg) 65%,transparent);padding:4px;border:1px solid var(--border);gap:3px}
+.switch a{padding:8px 19px;font-size:14px;border-radius:24px}
+.switch a[aria-current],#sources [aria-pressed=true],#presets [aria-pressed=true]{color:var(--blue);background:var(--tint)}
+header a:hover,.primary:hover{text-decoration:none;color:var(--ink)}
+#splash{position:relative;isolation:isolate;padding:96px 18px 115px 0;grid-template-columns:1.3fr 1fr;gap:42px}
+#ribbon{position:absolute;z-index:-1;width:142%;height:390px;left:-16%;top:20%;opacity:.74;pointer-events:none}
+.intro{position:relative}
+#splash h1{font-size:clamp(44px,5.2vw,76px);line-height:1.07;letter-spacing:-.056em;margin:26px 0 22px}
+#splash h1 span{background:linear-gradient(110deg,var(--blue),#9686ff);background-clip:text;color:transparent}
+#splash p{max-width:430px;font-size:18px}
+#splash .buttons{margin:30px 0 15px;gap:24px}
+#splash .eyebrow{background:var(--panel);font-size:13px}
+.primary,#download{display:inline-flex;padding:15px 24px;background:var(--blue);color:var(--button);font-weight:650;border-radius:16px;font-size:16px;gap:18px}
+.primary span{font-size:22px;line-height:1}
+.primary:hover{filter:brightness(1.09);color:var(--button)}
+#demo{max-width:414px;padding:26px 28px;background:linear-gradient(135deg,color-mix(in srgb,var(--tint) 95%,transparent),color-mix(in srgb,var(--panel) 96%,transparent) 70%);box-shadow:0 26px 64px #02091533,inset 0 1px 0 #ffffff13;backdrop-filter:blur(20px)}
+#demo output{font-size:68px}
+#demo #service:before{background:var(--badge,#e83443)}
+#demo #sources{margin-top:20px}
+#demo #sources button,#presets button{width:auto;flex:1;background:transparent;color:var(--dim);font-weight:600;font-size:13px;height:34px;border-radius:20px;padding:0}
+#demo small{font-size:12px}
+#demo svg{transition:transform .18s}
+#features{padding:32px 0 10px;border-top:1px solid var(--border);scroll-margin:10px}
+.kicker{font-size:13px;font-weight:600;color:var(--blue)}
+#features h2,#finish h2{font-size:clamp(30px,3.5vw,46px);letter-spacing:-.045em;margin:10px 0 32px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;align-items:start;padding:32px;border-radius:26px;border:1px solid var(--border);background:linear-gradient(140deg,var(--panel) 60%,color-mix(in srgb,var(--tint) 50%,var(--panel)))}
+.tile h3{font-size:23px;letter-spacing:-.7px;line-height:1.25}
+.tile p{font-size:16px;max-width:430px;margin:0}
+.symbol{font-size:19px;font-weight:bold;color:var(--blue);background:var(--tint);padding:9px 15px;border-radius:15px;margin:0 0 20px}
+.tile:nth-child(3) .symbol{font-size:30px;line-height:1}
+#eqDemo,#levels{display:flex;align-items:center;justify-content:space-between;width:100%;height:134px;margin:auto 0 0;padding:25px 10px;gap:3px}
+#eqDemo i,#levels i{display:block;position:relative;height:100%;width:5px;border-radius:12px;background:linear-gradient(to top,var(--blue) var(--val),var(--border) var(--val))}
+#eqDemo i:before{content:'';position:absolute;bottom:var(--val);transform:translate(-5px,50%);border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 4px #87c9ff1c;background:var(--blue);transition:bottom .25s}
+#levels i{height:var(--l);background:linear-gradient(#a38aff,var(--blue));transition:height .35s}
+#levels.on i{height:var(--n)}
+#normalize{height:44px;align-self:center;border-radius:25px;font-size:14px;display:flex;align-items:center;gap:12px}
+#normalize:after{content:'';width:34px;height:20px;border-radius:20px;background:radial-gradient(circle at 10px 50%,white 6px,transparent 7px),#596881}
+#normalize[aria-pressed=true]:after{background:radial-gradient(circle at 24px 50%,white 6px,transparent 7px),#387cdb}
+#presets{width:100%}
+#finish{text-align:center;padding:84px 0}
+#finish img{border-radius:16px}
+#finish h2{margin:16px 0 10px}
+#finish .primary{margin:8px 0 18px}
+#finish a:last-child{display:block;font-size:14px}
+#install{padding:32px}
+footer{margin:25px 0 0;padding:16px 0 30px}
+#updater{max-width:940px;margin:62px auto 32px}
+main:has(#home[hidden]){max-width:940px}
+@media(max-width:960px){#splash{padding:62px 0;gap:22px;grid-template-columns:1.1fr 1fr}#splash .buttons{gap:12px;flex-wrap:wrap}#demo{padding:20px}#download{padding:13px 17px}.tile{padding:22px}}
+@media(max-width:760px){body{padding:0 16px}header{grid-template-columns:1fr auto;padding:14px 0;row-gap:14px}.switch{grid-row:2;grid-column:1/-1;justify-self:center}.switch a{font-size:13px;padding:7px 15px}#splash{grid-template-columns:1fr;padding:44px 0;gap:32px}#splash h1{font-size:clamp(36px,8.8vw,54px);margin:18px 0}#splash p{font-size:16px;margin:auto}#splash .buttons{justify-content:center;margin:20px 0 12px;font-size:13px;gap:16px}#splash small{font-size:11px}#splash .intro{text-align:center}#download{font-size:14px;gap:8px}#ribbon{top:44%}.tiles{grid-template-columns:1fr;gap:12px}.tile h3{font-size:21px}.tile p{font-size:15px}#presets button,#sources button{font-size:12px}#finish{padding:50px 0}#install{padding:22px}#updater{margin:22px 0}#demo{padding:18px 16px}#demo output{font-size:55px}#demo .row{gap:6px}#top{font-size:21px}#features{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.art{position:absolute;inset:0 calc(50% - 49vw);pointer-events:none;overflow:clip;z-index:-1}
+#ribbon{left:-11%;width:125%}
+.mix{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.mix h3{margin-top:8px}
+.channels{padding:12px 22px;border-radius:20px;background:var(--bg)}
+.channels>div{display:grid;grid-template-columns:65px 1fr 46px 78px;align-items:center;gap:12px;font-size:14px;height:58px}
+.channels b{text-align:left}
+.channels i{height:5px;border-radius:8px;background:var(--blue)}
+.channels span{color:var(--blue);text-align:right}
+#solo{padding:7px 4px;color:var(--blue);font-size:13px}
+#solo[aria-pressed=true]{background:var(--blue);color:var(--button)}
+#music{border-top:1px solid var(--border)}
+#music i{background:linear-gradient(90deg,var(--blue) 35%,var(--border) 35%)}
+#music.muted{opacity:.55}
+#music.muted i{background:var(--border)}
+@media(max-width:760px){.mix{grid-template-columns:minmax(0,1fr);gap:15px}.channels{padding:5px 12px}.channels>div{grid-template-columns:49px 1fr 38px 60px;gap:6px;font-size:12px;height:50px}#solo{font-size:12px}}
+@media(max-width:760px){.tiles{grid-template-columns:minmax(0,1fr)}.tile,.tile>*,.channels,.mix>div{min-width:0;max-width:100%}.tile{padding:19px}#levels{gap:2px}#levels i{min-width:0}.mix h3{overflow-wrap:anywhere}.channels>div{grid-template-columns:49px minmax(0,1fr) 38px 60px}#splash h1{font-size:clamp(32px,8.8vw,54px)}}
+
+#demo #sources button[aria-pressed=true],#presets button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+#demo #sources button{margin:0}
+html{overflow-x:clip}
 </style>
 <main>
-<header><img id="logo" alt=""><strong id="top">Pulse</strong><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme">Светлая тема</button></header>
+<header><a href="#home" id="top"><img id="logo" alt="">Pulse</a>
+<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 2.0</a></div>
+<div class="actions"><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme" aria-label="Светлая тема" title="Сменить тему">☼</button></div></header>
 <section id="home">
-<div id="splash"><div>
-<span class="eyebrow">Pulse 2.0 · Расширение для Chrome</span>
-<h1>Свой звук<br><span>для каждой<br>вкладки.</span></h1>
-<p>Открой микшер в отдельном окне. Убавь музыку, выдели голос на стриме или поставь таймер сна для видео.</p>
-<div class="buttons"><a id="download" href="ZIP_URL" download="Pulse-2.0.zip">Скачать ZIP ↓</a><button id="update">Обновить Pulse</button></div>
-<small>Chrome 116+ на компьютере · Без аккаунта</small>
-</div>
-<div id="demo"><div class="row"><b>YouTube</b><span>Демонстрация</span></div>
+<div id="splash">
+<div class="art"><svg id="ribbon" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="silk"><stop stop-color="#628fff" stop-opacity="0"/><stop offset=".32" stop-color="#6dbeff"/><stop offset=".6" stop-color="#70e6ff"/><stop offset=".84" stop-color="#ac8bff"/><stop offset="1" stop-color="#986eff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#silk)"></g></svg></div>
+<div class="intro"><span class="eyebrow">Pulse 2.0 для Chrome</span>
+<h1>Каждой вкладке<br><span>свой звук.</span></h1>
+<p>Убавь музыку, чтобы расслышать стрим. Усиль тихое видео до 300% и сохрани любимые настройки для каждого сайта.</p>
+<div class="buttons"><a id="download" class="primary" href="ZIP_URL" download="Pulse-2.0.zip">Скачать Pulse 2.0 <span>↓</span></a><a href="#features">Что умеет Pulse</a></div>
+<small>Бесплатно · Chrome 116+ на компьютере · Без регистрации</small></div>
+<div id="demo"><div class="row"><b id="service">YouTube</b><span>Демо микшера</span></div>
 <div class="row"><button id="minus" aria-label="Тише">−</button><output>100<span>%</span></output><button id="plus" aria-label="Громче">+</button></div>
-<svg viewBox="0 0 360 115" id="demoLines" aria-hidden="true"></svg>
+<svg id="demoLines" aria-hidden="true"></svg>
 <input type="range" id="slider" min="0" max="400" value="200" aria-label="Демонстрация умной шкалы">
 <div class="row"><span>0%</span><span>50%</span><span>100%</span><span>200%</span><span>300%</span></div>
-<small>Попробуй шкалу. Звук в браузере не изменится.</small></div></div>
+<div id="sources"><button>YouTube</button><button>Twitch</button><button>Spotify</button></div>
+<small>Выбери вкладку и подвигай ползунок. Это демо.</small></div></div>
+<div id="features"><div class="kicker">Возможности</div><h2>Что ты слушаешь сегодня?</h2>
+<div class="tiles">
+<div class="tile mix"><div><span class="kicker">Новое в 2.0</span><h3>Стрим и музыку одновременно</h3><p>Открой микшер отдельным окном. Нажми «Соло» у стрима, чтобы на время заглушить музыку. Нажми ещё раз, чтобы вернуть её на прежней громкости.</p></div>
+<div class="channels"><div><b>Twitch</b><i></i><span>100%</span><button id="solo" aria-pressed="false">Соло</button></div><div id="music"><b>Spotify</b><i></i><span>35%</span></div></div></div>
+<div class="tile"><h3>Интервью с тихим голосом</h3><p>Подчеркни речь пресетом «Голос». Для точной настройки есть 10 полос эквалайзера. Посмотри, как меняется кривая.</p>
+<div id="eqDemo"></div><div id="presets"><button>Голос</button><button>Бас</button><button>Музыка</button><button>Ровно</button></div></div>
+<div class="tile"><h3>Плейлист без резких скачков</h3><p>Стабилизация усиливает тихие фрагменты и приглушает громкие. В Pulse можно выбрать одну из трёх степеней обработки.</p>
+<div id="levels" aria-hidden="true"></div><button id="normalize" aria-pressed="true">Стабилизация</button></div>
+<div class="tile"><div class="symbol">☾</div><h3>Видео перед сном</h3><p>Поставь таймер на 5–120 минут. В последние 10 секунд звук плавно затихнет. Остальные вкладки продолжат звучать.</p></div>
+<div class="tile"><div class="symbol">A/B</div><h3>Любимый альбом</h3><p>Сравни оригинал и свой пресет на одной громкости. Сохрани удачный вариант для сайта и возвращай его одним нажатием.</p></div>
+</div></div>
+<div id="finish"><img alt="" width="56" height="56"><h2>Понравилось? Скачивай Pulse.</h2><p>Открой первый ролик и настрой звук под себя.</p>
+<a class="primary" id="get" download="Pulse-2.0.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 2.0 →</a></div>
 <div id="install"><h2>Как установить Pulse</h2><div class="steps">
 <div><b>01　Распакуй архив</b><p>Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.</p></div>
 <div><b>02　Открой расширения</b><p>Вставь адрес в Chrome и включи режим разработчика.</p><button id="copy">Скопировать chrome://extensions</button></div>
@@ -130,7 +226,11 @@ header{margin-bottom:28px}
 const bundle=PAYLOAD
 const $=id=>document.getElementById(id),btn=$('run'),bar=document.querySelector('progress')
 $('logo').src='data:image/png;base64,'+bundle['icon.png']
-$('theme').onclick=()=>{$('theme').textContent=document.documentElement.classList.toggle('light')?'Тёмная тема':'Светлая тема'}
+$('theme').onclick=()=>{
+ const light=document.documentElement.classList.toggle('light')
+ $('theme').textContent=light?'☾':'☼'
+ $('theme').setAttribute('aria-label',light?'Тёмная тема':'Светлая тема')
+}
 for(let i=0;i<19;i++){
  const line=document.createElementNS('http://www.w3.org/2000/svg','path')
  line.setAttribute('d','M-4 68 C 63 '+(45+i*3)+' 79 '+(155-i*7)+' 151 65 S 224 '+(9+i*7)+' 274 65 S 337 '+(21+i*4)+' 364 67')
@@ -143,7 +243,7 @@ const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
 let folder,original,phase,version
 function screen(step,title,msg,rows,label,note){
  phase=step
- document.querySelectorAll('nav span').forEach((e,i)=>e.classList.toggle('active',i<=step))
+ document.querySelectorAll('#updater nav span').forEach((e,i)=>e.classList.toggle('active',i<=step))
  $('heading').textContent=title;$('message').textContent=msg
  $('info').replaceChildren()
  for(const [left,right] of rows){
@@ -269,9 +369,58 @@ for(const [id,delta] of [['plus',5],['minus',-5]])$(id).onclick=()=>{
 }
 showVolume()
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('chrome://extensions');$('copy').textContent='Адрес скопирован'}catch{$('copy').textContent='chrome://extensions'}}
+$('get').href=$('download').href
+document.querySelector('#finish img').src=$('logo').src
+for(let i=0;i<44;i++){
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path')
+ p.setAttribute('d','M380 245 C 560 '+(280-i*2)+' 620 '+(35+i*7)+' 770 190 S 1140 '+(350-i*8)+' 1250 160 S 1430 '+(120+i*5)+' 1500 205')
+ p.setAttribute('opacity',.07+i*.005)
+ document.querySelector('#ribbon g').append(p)
+}
+function switcher(id,select){
+ const buttons=[...$(id).children]
+ buttons.forEach((b,i)=>b.onclick=()=>{
+   buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+   select(i,b.textContent)
+ })
+ buttons[0].click()
+}
+const levels=[200,240,70]
+let sourceIndex=0
+switcher('sources',(i,name)=>{
+ levels[sourceIndex]=+slider.value
+ sourceIndex=i
+ slider.value=levels[i]
+ $('service').textContent=name
+ $('service').style.setProperty('--badge',['#e83443','#8a55de','#219861'][i])
+ showVolume()
+})
+const curves=[[-8,-5,-2,-1,0,1,2,1,0,-1],[5,6,4,1,0,-1,0,0,1,1],[2,2,1,0,-1,0,1,1,2,1],Array(10).fill(0)]
+for(let i=0;i<10;i++)$('eqDemo').append(document.createElement('i'))
+switcher('presets',i=>curves[i].forEach((v,j)=>$('eqDemo').children[j].style.setProperty('--val',50+v*4+'%')))
+for(let i=0;i<52;i++){
+ const bar=document.createElement('i')
+ const strength=(.35+.65*Math.abs(Math.sin(i*7.53)))*[22,98,31,76][Math.floor(i/13)]
+ bar.style.setProperty('--l',strength+'%')
+ bar.style.setProperty('--n',22+strength*.32+Math.sin(i*4)*14+'%')
+ $('levels').append(bar)
+}
+$('levels').classList.add('on')
+$('normalize').onclick=()=>$('normalize').setAttribute('aria-pressed',$('levels').classList.toggle('on'))
+$('solo').onclick=()=>{
+ const active=$('music').classList.toggle('muted')
+ $('music').lastElementChild.textContent=active?'Выкл.':'35%'
+ $('solo').setAttribute('aria-pressed',active)
+ $('solo').textContent=active?'Вернуть':'Соло'
+}
 function route(){
  const update=location.hash==='#update'||(!location.hash&&location.protocol==='file:'&&location.pathname.includes('Pulse-Update'))
  $('updater').hidden=!update;$('home').hidden=update
+ $('overview').toggleAttribute('aria-current',!update)
+ $('update').toggleAttribute('aria-current',update)
+ document.title=update?'Обновиться до 2.0 · Pulse':'Pulse — звук каждой вкладки в Chrome'
+ if(update||!location.hash||location.hash==='#home')window.scrollTo(0,0)
+ else if(['#features','#install','#finish'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()
  $('navLink').href=update?'#home':'#update'
  $('navLink').textContent=update?'← К скачиванию':'Обновление и восстановление'
 }
@@ -280,5 +429,5 @@ $('update').onclick=()=>location.hash='update'
 window.addEventListener('hashchange',route)
 route()
 start()
-if(!window.showDirectoryPicker){btn.disabled=true;$('message').textContent='Скачай этот файл и открой его в настольном Chrome. Если выбор папки недоступен, используй ZIP.'}
+if(!window.showDirectoryPicker){btn.disabled=true;$('message').textContent='Выбор папки недоступен. Открой сайт в настольном Chrome или скачай ZIP на главной и замени файлы в прежней папке Pulse.'}
 </script></html>
