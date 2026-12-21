@@ -4,7 +4,7 @@ class PulseLevel extends AudioWorkletProcessor {
    super()
    this.gain=1
    this.rms2=0.01
-   this.silent=0
+   this.floorPower=0
    this.strength=2
    this.port.onmessage=({data})=>{if(data==='stop')this.done=true;else this.strength=data}
  }
@@ -23,10 +23,13 @@ class PulseLevel extends AudioWorkletProcessor {
    }
    energy/=n*input.length
    this.rms2+=(energy-this.rms2)*(1-Math.exp(-dt/(energy>this.rms2?.035:.35)))
-   this.silent=energy<.000004?this.silent+dt:0
+   // Short RMS window keeps a single quiet sample from reopening the boost.
+   this.floorPower+=(energy-this.floorPower)*(1-Math.exp(-dt/.045))
    const k=this.strength
    let target=Math.min(k===1?1.55:k===3?3.4:2.5,Math.max(.12,(.11/Math.sqrt(this.rms2+1e-9))**(k===1?.4:k===3?.94:.72)))
-   if(this.silent>.06)target=this.silent>.5?1:this.gain
+   // Fade gain back to unity below the speech range. No hard gate.
+   const openness=Math.min(1,Math.max(0,(Math.sqrt(this.floorPower)-.004)/.008))
+   if(target>1)target=1+(target-1)*openness*openness*(3-2*openness)
    target=Math.min(target,.88/Math.max(peak,.001))
    const old=this.gain
    this.gain+=(target-old)*(1-Math.exp(-dt/(target<old?.026:.65)))

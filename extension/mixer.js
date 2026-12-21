@@ -25,7 +25,13 @@ async function mixer(op,owner,patch,all){
    }
    return true
  }
- if(op==='mixSolo'||op==='mixMute'){
+ if(op==='mixOne'){
+   for(const group of ['manual','solo']){
+     const item=state[group].find(x=>x.id===patch.id)
+     if(!item)continue
+     try{await set(item,false);state[group]=state[group].filter(x=>x!==item)}catch{failures++}
+   }
+ }else if(op==='mixSolo'||op==='mixMute'){
    const ids=op==='mixSolo'?patch.ids:[patch.id]
    for(const id of new Set(ids)){
      const t=tabs.get(id),s=all[id]
@@ -45,6 +51,6 @@ async function mixer(op,owner,patch,all){
    }
  }
  if(!state.solo.length)delete state.owner
- await save()
- return {solo:state.solo.length,manual:state.manual.length,failures}
+ if(op!=='mixStatus')await save()
+ return {mutedIds:[...state.solo,...state.manual].map(x=>x.id),solo:state.solo.length,manual:state.manual.length,failures}
 }

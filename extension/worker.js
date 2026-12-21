@@ -21,6 +21,7 @@ async function run({op,id,patch}) {
  }
  const all=await states()
  if(op==='list')return all
+ if(op==='expired'){await badge(id,all[id]);return true}
  if(op.startsWith('mix'))return mixer(op,id,patch,all)
  if(op==='remoteVolume'){
    const current=all[id]
@@ -73,7 +74,10 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
  }
  if(!sender.url?.startsWith(chrome.runtime.getURL('')))return
  if(m.to!=='worker')return
- send(m).then(reply,e=>reply({error:e.message}))
+ send(m).then(value=>{
+   reply(value)
+   if(!['list','mixStatus','remoteVolume'].includes(m.op)||m.op==='remoteVolume'&&!sender.url.endsWith('/desk.html'))chrome.runtime.sendMessage({to:'desk',op:'refresh'}).catch(()=>{})
+ },e=>reply({error:e.message}))
  return true
 })
 chrome.tabs.onRemoved.addListener(id=>{

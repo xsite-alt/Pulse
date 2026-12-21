@@ -21,7 +21,7 @@ function icon(el,t){
 }
 const extraEQ={
  music:[2,2,1,0,-1,0,1,1,2,1],movie:[4,3,1,-1,-1,1,2,2,1,0],
- games:[-2,-2,-1,0,1,2,3,2,1,0],podcast:[-7,-5,-2,0,1,2,2,1,-1,-3]
+ games:[-2,-2,-1,0,1,2,3,2,1,0],podcast:[-9,-6,-3,-1,0,1,2,0,-2,-3]
 }
 const moreEN={'Стабилизация':'Stabilize','Звук':'Sound','Баланс':'Balance','Центр':'Center','Сохранить':'Save','Применить':'Apply','Удалить':'Delete','Акцент':'Accent','Голубой':'Blue','Фиолетовый':'Violet','Мятный':'Mint','Серебристый':'Silver','Визуализация':'Visualizer','Волна':'Wave','Спектр':'Spectrum','Частицы':'Particles','Минимализм':'Minimal','Эко-режим':'Eco mode'}
 let library
@@ -47,14 +47,16 @@ function soundPanel(){
  $('#storeEQ').onclick=async()=>{
    const name=$('#presetName').value.trim()
    if(!name){$('#presetName').focus();return}
-   library[name]={strength:s.strength,eq:[...s.eq],balance:s.balance,stable:s.stable,mode:s.mode}
+   library[name]={mono:!!s.mono,strength:s.strength,eq:[...s.eq],balance:s.balance,stable:s.stable,mode:s.mode}
    await chrome.storage.local.set({library})
    $('#presetName').value=''
    render(name)
  }
  $('#applyEQ').onclick=()=>change(library[picker.value])
  $('#removeEQ').onclick=async()=>{
+   personal.stars=personal.stars.filter(k=>k!=='@'+picker.value)
    delete library[picker.value]
+   await chrome.storage.local.set({personal});renderStars()
    await chrome.storage.local.set({library});render()
  }
  render()

@@ -5,7 +5,7 @@ function wave(){
  const c=$('canvas'),g=c.getContext('2d'),kind=prefs.visual
  const hero=$('.hero')
  hero.style.removeProperty('--glow')
- c.hidden=kind==='off'
+ c.hidden=kind==='off'||personal.hidden.includes('wave')
  if(prefs.compact||c.hidden||document.hidden||$('main').hidden)return
  const motion=!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  const color=getComputedStyle(hero).getPropertyValue('--accent').trim()

@@ -19,6 +19,8 @@
 
 ```powershell
 node tests/mixer.cjs
+node tests/level.cjs
+node tests/settings.cjs
 py -3 tools/build.py
 ```
 

@@ -1,0 +1,22 @@
+body{width:100%;max-width:760px;max-height:none;margin:auto;padding:0 16px 15px}
+header{padding:16px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+#title{border-left:1px solid var(--line);padding-left:12px;margin-left:6px;color:var(--dim)}
+#count,#undoSolo,#all{color:var(--accent);background:var(--tint);font-weight:600;font-size:12px;border-radius:12px;padding:7px 11px}
+#undoSolo,#all{margin-bottom:10px;width:100%;padding:10px}
+section{margin-bottom:10px;padding:13px 14px;border-radius:20px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 6%,var(--panel)),var(--panel) 65%)}
+.jump{background:none;min-width:0;justify-content:start;flex:1;padding:2px;gap:10px;text-align:left}
+.mark{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--tint);color:var(--accent);font-weight:700}
+.mark img{width:19px;height:19px}
+.caption{min-width:0;flex:1}
+.caption b,.caption small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caption b{font-size:14px;margin-bottom:3px}
+.caption small,#tip,summary,.note{color:var(--dim);font-size:12px;line-height:1.5}
+.row>button:not(.jump){background:var(--bg);font-size:12px;border-radius:12px;min-height:32px}
+.row>button:hover{color:var(--accent);background:var(--tint)}
+.track{margin-top:10px;padding:0 2px}
+.track input[type=range]{width:100%;flex:1;min-width:0}
+.track output{font-size:15px;min-width:46px;font-weight:650;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums}
+summary{cursor:pointer;padding:8px 0 12px}
+#tip{padding:0 5px}
+.note{padding:36px 12px;text-align:center}
+@media(max-width:340px){#title,.mark{display:none}body{padding-inline:8px}}

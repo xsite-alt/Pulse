@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Pulse",
   "description": "Tab volume • 10-band EQ • RU / EN",
-  "version": "1.6.0",
+  "version": "2.0.0",
+  "options_page": "customize.html",
   "minimum_chrome_version": "116",
   "permissions": [
     "tabCapture",

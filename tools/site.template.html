@@ -95,10 +95,10 @@ header{margin-bottom:28px}
 <header><img id="logo" alt=""><strong id="top">Pulse</strong><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme">Светлая тема</button></header>
 <section id="home">
 <div id="splash"><div>
-<span class="eyebrow">Pulse 1.6 · Расширение для Chrome</span>
+<span class="eyebrow">Pulse 2.0 · Расширение для Chrome</span>
 <h1>Свой звук<br><span>для каждой<br>вкладки.</span></h1>
-<p>Приглуши музыку, сделай речь разборчивее и оставь звук только у нужной вкладки.</p>
-<div class="buttons"><a id="download" href="ZIP_URL" download="Pulse-1.6.zip">Скачать ZIP ↓</a><button id="update">Обновить Pulse</button></div>
+<p>Открой микшер в отдельном окне. Убавь музыку, выдели голос на стриме или поставь таймер сна для видео.</p>
+<div class="buttons"><a id="download" href="ZIP_URL" download="Pulse-2.0.zip">Скачать ZIP ↓</a><button id="update">Обновить Pulse</button></div>
 <small>Chrome 116+ на компьютере · Без аккаунта</small>
 </div>
 <div id="demo"><div class="row"><b>YouTube</b><span>Демонстрация</span></div>
@@ -113,10 +113,9 @@ header{margin-bottom:28px}
 <div><b>03　Подключи Pulse</b><p>Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.</p></div>
 </div></div></section>
 <section id="updater" hidden>
-<aside><span>Обновление для Chrome</span><h1>Pulse 1.6</h1>
+<aside><span>Обновление для Chrome</span><h1>Pulse 2.0</h1>
 <svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
-<h3>Что нового в 1.6</h3><ul><li>Можно оставить звук только у текущей вкладки.</li><li>У каждой звучащей вкладки есть кнопка отключения звука.</li><li>Громкость подключённых вкладок регулируется из одного окна.</li></ul>
-</aside>
+<h3>Что нового в 2.0</h3><ul><li>Открой микшер в отдельном окне.</li><li>Оставь звук одной вкладки или верни его выборочно.</li><li>Попробуй таймер сна и моно в разделе «Звук».</li></ul></aside>
 <article><nav><span>01　Папка</span><span>02　Проверка</span><span>03　Готово</span></nav>
 <h2 id="heading"></h2><p id="message" role="status"></p>
 <div id="info"></div>
@@ -157,11 +156,11 @@ function screen(step,title,msg,rows,label,note){
 }
 function start(error){
  original=null
- screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','1.6.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
+ screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','2.0.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
 }
 function done(clean){
  original=null
- screen(2,clean?'Файлы Pulse 1.6 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','1.6.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
+ screen(2,clean?'Файлы Pulse 2.0 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','2.0.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
  $('back').hidden=false
 }
 async function get(name){
@@ -184,7 +183,7 @@ async function selectFolder(){
  if(old){
    let m
    try{m=JSON.parse(new TextDecoder().decode(old))}catch{throw Error('Повреждён manifest.json. Проверь путь и распакуй ZIP в прежнюю папку.')}
-   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^1\.([0-5]\.\d+|6\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–1.6.0. Ничего не изменено.')
+   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.0\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–2.0.0. Ничего не изменено.')
    version=m.version
  }else{
    for await(const item of folder.keys()){
@@ -200,8 +199,8 @@ async function selectFolder(){
  const diff=names.filter(n=>backup[n]&&!equal(bytes(n),backup[n]))
  if(!missing.length&&!diff.length)return done(true)
  original=backup
- const repair=!version||version==='1.6.0'
- screen(1,repair?'Восстановить Pulse?':'Обновить до 1.6?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','1.6.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 1.6','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
+ const repair=!version||version==='2.0.0'
+ screen(1,repair?'Восстановить Pulse?':'Обновить до 2.0?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','2.0.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 2.0','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
  $('files').textContent=[...missing.map(n=>'＋ '+n),...diff.map(n=>'↻ '+n)].join('\n')
  $('diff').hidden=false
 }
@@ -229,7 +228,7 @@ async function install(){
        else if(await get(name))await folder.removeEntry(name)
      }catch{failed=true}
    }
-   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 1.6 в прежнюю папку.':e.message+' Обновление не применено.')
+   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 2.0 в прежнюю папку.':e.message+' Обновление не применено.')
  }finally{bar.hidden=true}
  done(false)
 }
