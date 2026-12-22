@@ -1,0 +1,53 @@
+:root[data-skin=midnight]{--bg:#080f20;--panel:#111e37;--line:#263957;--accent:#8abfff;--tint:#213b64;--dim:#a6bbd8}
+:root[data-skin=graphite]{--bg:#161719;--panel:#232427;--line:#393b41;--accent:#e2e6ed;--tint:#394047;--dim:#babdc6}
+:root[data-skin=arctic]{--bg:#ecf5f8;--panel:#fcfeff;--line:#d2e6ec;--accent:#076588;--tint:#d6eef8;--dim:#486175}
+:root[data-skin=lavender]{--bg:#150f21;--panel:#241d35;--line:#403358;--accent:#d2b1ff;--tint:#47315e;--dim:#c0adcf}
+:root[data-skin=oled]{--bg:black;--panel:#090909;--accent:#8eead7;--tint:#13312c;--line:#242424;--dim:#b4bcb9}
+:root[data-skin]{--wash:color-mix(in srgb,var(--accent) 13%,var(--panel))}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(.hero){background:radial-gradient(ellipse at 75% -5%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 42%),var(--bg)}
+.hero,#fx,.master,main>section:not(.hero),.grid section{border-radius:23px;box-shadow:inset 0 1px 0 #ffffff09,0 6px 18px #0000000a}
+.hero{background:radial-gradient(ellipse at 15% 0%,var(--wash),transparent 77%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),var(--panel)}
+:root[data-skin=oled] body,:root[data-skin=oled] .hero{background:black}
+header button,nav,.seg,.modes13 button{border:1px solid color-mix(in srgb,var(--line) 62%,transparent)}
+header button{background:color-mix(in srgb,var(--panel) 74%,transparent);padding:6px}
+header svg,.hero svg,#fx svg{stroke-width:1.65}
+nav{padding:3px;gap:1px;border-radius:16px;background:color-mix(in srgb,var(--panel) 84%,transparent)}
+nav button{position:relative;font-size:12px;padding:8px 2px;letter-spacing:-.18px;border-radius:12px}
+nav button.selected{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent)}
+nav button.lit:after{content:'';width:4px;height:4px;position:absolute;bottom:2px;left:calc(50% - 2px);background:var(--accent);border-radius:100%}
+article{border-radius:20px}
+#fx{padding:9px 14px;max-height:none}
+#fxRows label{display:grid;grid-template-columns:18px 110px 1fr 38px;align-items:center;gap:10px;font-size:12px;min-height:36px}
+#fxRows svg,#fxRows output{color:var(--accent)}
+#fxRows output{font-variant-numeric:tabular-nums;text-align:right}
+#fxRows input{width:100%;height:5px}
+#fxRows label:has(:disabled),#fxReset:disabled{opacity:.45}
+#fxReset{color:var(--accent);font-size:12px}
+#fxHelp{font-size:11px}
+body:has(#fx:not([hidden])) canvas{height:22px}
+body:has(#fx:not([hidden])) #num{font-size:42px}
+body:has(#fx:not([hidden])) .hero{padding-block:6px}
+#num{letter-spacing:-.055em}
+#sound{gap:3px}
+#history{padding:4px 7px}
+@keyframes enter28{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.eco) article:not([hidden]),:root:not(.eco) dialog[open]{animation:enter28 .18s ease-out}
+ :root:not(.eco) button{transition:color .16s,background-color .16s,transform .14s}
+ :root:not(.eco) button:active{transform:scale(.96)}
+}
+:root.eco *{transition:none!important;animation:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-skin=graphite] #fxRows input,:root[data-skin=oled] #fxRows input{accent-color:var(--accent)}
+#fxRows input:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#openWizard{margin:0 0 16px}
+#savedUpgrade{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+#savedUpgrade button{margin-bottom:5px}
+#setupSound,#invite{display:flex;align-items:center;margin:6px 0;background:var(--tint);color:var(--accent);border-radius:13px;width:100%}
+#invite button{background:none;color:inherit}
+#invite button:first-child{flex:1;justify-content:start;padding-left:13px}
+#invite #skipWizard{font-size:18px;padding:5px 14px}
+.mini #invite{display:none}
+body:has(#invite:not([hidden])) #mix{max-height:121px}

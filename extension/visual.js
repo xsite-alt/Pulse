@@ -16,10 +16,10 @@ function wave(){
  function paint(now){
    if(version!==stamp)return
    if(motion)frame=requestAnimationFrame(paint)
-   if(now-last<(connected?32:66))return
+   if(motion&&now-last<(connected?32:66))return
    last=now
    if(motion&&connected&&now>next&&!pending){
-     next=now+90;pending=true
+     next=now+125;pending=true
      chrome.runtime.sendMessage({to:'audio',op:'levels',id:tab.id}).then(d=>{
        if(Array.isArray(d))data=d
      }).catch(()=>{}).finally(()=>pending=false)
@@ -40,12 +40,12 @@ function wave(){
        g.globalAlpha=.35+(i%5)*.15;g.beginPath();g.arc(x,y,1.4+i%3,0,7);g.fill()
      }
    }else{
-     const count=kind==='line'?1:8
+     const count=kind==='line'?1:11
      for(let i=0;i<count;i++){
        g.globalAlpha=count===1?1:.25+i*.06;g.lineWidth=count===1?3:1.7;g.beginPath()
        for(let x=0;x<=680;x+=5){
          const u=x/680
-         g.lineTo(x,42+Math.sin(u*Math.PI)*(Math.sin(13*u-t+i*.3)*Math.cos(5*u+t*.5+i*.1)*(19+power*19)+(i-count/2)*2))
+         g.lineTo(x,42+Math.sin(u*Math.PI)*(Math.sin(13*u-t+i*.3)*Math.cos(5*u+t*.5+i*.1)*(16+power*12+(data[Math.floor(u*32)]||0)*.09)+(i-count/2)*2.4))
        }
        g.stroke()
      }

@@ -6,7 +6,20 @@ class PulseLevel extends AudioWorkletProcessor {
    this.rms2=0.01
    this.floorPower=0
    this.strength=2
-   this.port.onmessage=({data})=>{if(data==='stop')this.done=true;else this.strength=data}
+   this.frames=0
+   this.configure({strength:2})
+   this.port.onmessage=({data})=>{
+     if(data==='stop')this.done=true
+     else this.configure(typeof data==='number'?{strength:data}:data)
+   }
+ }
+ configure({strength,kind,speed}){
+   const music=kind==='music',speech=kind==='speech'
+   this.strength=strength
+   this.response=(speed==='fast'?.5:speed==='slow'?2:1)*(music?1.45:speech?.75:1)
+   this.factor=music?.78:speech?1.1:1
+   this.floor=speech?.006:.004
+   this.target=music?.1:speech?.12:.11
  }
  process(inputs,outputs){
    if(this.done)return false
@@ -22,18 +35,24 @@ class PulseLevel extends AudioWorkletProcessor {
      }
    }
    energy/=n*input.length
-   this.rms2+=(energy-this.rms2)*(1-Math.exp(-dt/(energy>this.rms2?.035:.35)))
+   this.rms2+=(energy-this.rms2)*(1-Math.exp(-dt/this.response/(energy>this.rms2?.035:.35)))
    // Short RMS window keeps a single quiet sample from reopening the boost.
    this.floorPower+=(energy-this.floorPower)*(1-Math.exp(-dt/.045))
    const k=this.strength
-   let target=Math.min(k===1?1.55:k===3?3.4:2.5,Math.max(.12,(.11/Math.sqrt(this.rms2+1e-9))**(k===1?.4:k===3?.94:.72)))
+   let target=Math.min(k===1?1.55:k===3?3.4:2.5,Math.max(.12,(this.target/Math.sqrt(this.rms2+1e-9))**(this.factor*(k===1?.4:k===3?.94:.72))))
    // Fade gain back to unity below the speech range. No hard gate.
-   const openness=Math.min(1,Math.max(0,(Math.sqrt(this.floorPower)-.004)/.008))
+   const openness=Math.min(1,Math.max(0,(Math.sqrt(this.floorPower)-this.floor)/.008))
    if(target>1)target=1+(target-1)*openness*openness*(3-2*openness)
    target=Math.min(target,.88/Math.max(peak,.001))
    const old=this.gain
-   this.gain+=(target-old)*(1-Math.exp(-dt/(target<old?.026:.65)))
+   this.gain+=(target-old)*(1-Math.exp(-dt/this.response/(target<old?.026:.65)))
    this.gain=Math.min(this.gain,.94/Math.max(peak,.001))
+   this.frames+=n
+   if(this.frames>=sampleRate/5){
+     this.frames=0
+     const db=Math.round(20*Math.log10(this.gain)*10)/10
+     if(db!==this.lastDb){this.lastDb=db;this.port.postMessage?.(db)}
+   }
    const delta=(this.gain-old)/n
    for(let k=0;k<out.length;k++){
      const src=input[k]||input[0],dest=out[k]

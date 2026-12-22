@@ -1,8 +1,9 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse · Микшер</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
-<body><header><img src="icon.png" width="32" alt=""><strong>Pulse</strong><span id="title"></span><span class="flex"></span><output id="count"></output></header>
+<link rel="stylesheet" href="skin.css"><body><header><img src="icon.png" width="32" alt=""><strong>Pulse</strong><span id="title"></span><span class="flex"></span><output id="count"></output><button id="compact">↕</button></header>
 <div id="error" role="alert" hidden></div>
 <button id="undoSolo" hidden></button>
+<div class="master" hidden><div class="row"><b id="global"></b><button id="unity">100%</button></div><input type="range" min="0" max="100" value="100" id="master"><small id="explain"></small></div>
 <main></main>
 <details hidden><summary></summary><div id="quiet"></div><button id="all"></button></details>
 <p id="tip"></p>

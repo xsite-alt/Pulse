@@ -1,0 +1,76 @@
+const english=new URLSearchParams(location.search).get('lang')==='en'
+const languageButton=document.getElementById('lang')
+languageButton.textContent=english?'RU':'EN'
+languageButton.onclick=()=>{
+ const url=new URL(location.href)
+ url.searchParams.set('lang',english?'ru':'en')
+ location.assign(url.href)
+}
+const dictionary={
+ 'Подобрать звук':'Find my sound','Сравни варианты в мастере звука.':'Compare sounds in guided setup.',
+ 'Перенеси пресет с телефона по коду.':'Transfer your preset from your phone with a code.',
+ 'Сохрани копию прежних файлов перед установкой.':'Download the previous files before installing.',
+ '↓ Скачать копию прежних файлов':'↓ Download previous files',
+ 'Профили хранятся в Chrome. До обновления их можно сохранить через «Экспорт JSON» в настройках Pulse.':'Profiles are stored in Chrome. Save them before updating with Export JSON in Pulse settings.',
+ '3.0 · Мастер звука':'3.0 · Guided sound setup','Выбери устройство и стиль, сравни три варианта звучания и сохрани свой код.':'Choose your device and style, compare three sound options and save your code.',
+
+ 'Видео перед сном':'Wind down with a video','Поставь таймер на 5–120 минут. Звук вкладки плавно затихнет за последние 10 секунд.':'Set a 5–120 minute sleep timer. The tab fades out over the final 10 seconds.',
+ 'Любимый альбом':'Your favorite album','Сохрани отдельные профили для стримов и музыки на одном сайте. Быстро верни последний из них одним нажатием.':'Save different profiles for music and streams on the same site. Recall the last one with a click.',
+ 'Общий уровень':'Master volume',
+ 'Главная':'Overview','Обновиться до 3.0':'Update to 3.0','Pulse 3.0 для Chrome':'Pulse 3.0 for Chrome',
+ 'Каждой вкладке':'Every tab,','свой звук.':'its own sound.',
+ 'Убавь музыку, чтобы расслышать стрим. Усиль тихое видео до 300% и сохрани любимые настройки для каждого сайта.':'Turn down your music to hear a stream. Boost quiet videos up to 300% and save your settings for each site.',
+ 'Скачать Pulse 3.0':'Download Pulse 3.0','▶ Послушать демо':'▶ Listen to demo',
+ 'Бесплатно · Без рекламы · Открытый код · Chrome 116+ на ПК':'Free · Ad-free · Open source · Desktop Chrome 116+',
+ 'Демо микшера':'Mixer preview','Шкала для примера. Живой звук — в студии ниже.':'Visual preview. Try real audio in the studio below.',
+ 'Послушай разницу.':'Hear the difference.',
+ 'Запусти трек или открой свою запись. Файл останется на устройстве. Меняй звук и сравнивай с оригиналом кнопкой A/B.':'Play the demo or open your own track. Your file stays on this device. Adjust the sound and use A/B to compare it with the original.',
+ '▶ Слушать':'▶ Play','Свой трек':'Open track','Демо':'Demo','Громкость демо':'Demo volume','Эффекты':'Effects','Сбросить эффекты':'Reset effects','Эквалайзер':'Equalizer','Голос':'Voice','Бас':'Bass','Музыка':'Music','Ровно':'Flat','Скачать пресет ↓':'Download preset ↓',
+ 'В Pulse открой «Эквалайзер → Пресеты → Импорт».':'In Pulse, open Equalizer → Presets → Import.',
+ 'Стабилизация':'Stabilization','Громкость демотрека меняется каждые несколько секунд. Включи стабилизацию, чтобы сгладить перепады.':'The demo changes volume every few seconds. Turn on stabilization to smooth out the differences.',
+ 'Универсальный':'Universal','Речь':'Speech','Микшер демотрека':'Demo mixer','Настрой мелодию и ритм отдельно. В расширении так же можно управлять подключёнными вкладками.':'Mix melody and rhythm separately. In Pulse, control your connected tabs the same way.',
+ 'Мелодия':'Melody','Ритм':'Beat','Соло мелодии':'Solo melody',
+ 'Выбери свою тему.':'Choose your theme.','Попробуй пять вариантов оформления на панели громкости вверху страницы.':'Try five color themes on the volume panel at the top of the page.',
+ 'Посмотреть панель ↑':'Preview the panel ↑','История Pulse':'Pulse releases','2.8 · Студия звука':'2.8 · Sound studio','Пять эффектов, новые темы, демотрек и обмен пресетами между сайтом и расширением.':'Five effects, new themes, a demo track and presets that work in the extension.',
+ '2.5 · Профили и микшер':'2.5 · Profiles and mixer','Общий уровень громкости, несколько профилей сайта и кривая эквалайзера.':'Master volume, multiple site profiles and an interactive EQ curve.',
+ '2.0 · Отдельное окно':'2.0 · Separate window','Микшер открывается рядом с видео. В разделе «Звук» есть моно и таймер сна.':'Open the mixer next to a video. Find mono and a sleep timer in Sound.',
+ 'Понравилось? Скачивай Pulse.':'Like it? Get Pulse.','Открой первый ролик и настрой звук под себя.':'Play a video and make it sound just right.',
+ 'Скачать для Chrome':'Download for Chrome','Уже есть Pulse? Обновиться до 3.0 →':'Already have Pulse? Update to 3.0 →',
+ 'Как установить Pulse':'How to install Pulse','01　Распакуй архив':'01　Extract the ZIP','Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.':'Keep the Pulse folder in a permanent location. It should contain manifest.json.',
+ '02　Открой расширения':'02　Open Extensions','Вставь адрес в Chrome и включи режим разработчика.':'Paste the address in Chrome and enable Developer mode.',
+ 'Скопировать chrome://extensions':'Copy chrome://extensions','03　Подключи Pulse':'03　Load Pulse','Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.':'Click Load unpacked, select the Pulse folder and pin the icon.',
+ 'Обновление для Chrome':'Chrome extension update','Что нового в 3.0':'New in 3.0','Настрой пять эффектов и сравни звучание.':'Adjust five effects and compare the sound.','Выбери тему от Arctic до OLED.':'Choose a theme from Arctic to OLED.','Перенеси пресет из студии в расширение.':'Import a studio preset into the extension.',
+ '01　Папка':'01　Folder','02　Проверка':'02　Review','03　Готово':'03　Done','Проверить версию расширения':'Check installed version','Изменения по файлам':'File changes','Другая папка':'Other folder','Как найти папку Pulse?':'Where is the Pulse folder?',
+ 'Открой':'Open',', включи режим разработчика и нажми «Подробнее» у Pulse. Сверь путь и выбери папку с файлом manifest.json. Если папку удалили, создай пустую по прежнему пути.':', enable Developer mode and open Details for Pulse. Choose the folder containing manifest.json. If deleted, recreate the empty folder at the same path.',
+ 'Открыть chrome://extensions ↗︎':'Open chrome://extensions ↗︎','Работает локально · Без отправки файлов':'Runs locally · No uploads','Обновление и восстановление':'Update and repair','← К скачиванию':'← Download',
+ 'Выбери папку Pulse':'Choose your Pulse folder','Укажи папку установленного расширения. Сначала проверим версию и состав файлов.':'Select the installed extension folder. Pulse will check its version and files first.',
+ 'Установлено':'Installed','После проверки':'Pending','Доступно':'Available','Выбрать папку Pulse':'Choose Pulse folder','До подтверждения установки файлы останутся без изменений.':'Files stay unchanged until you confirm.',
+ 'Проверь папку':'Check folder','Выбрать ещё раз':'Try again','Файлы Pulse 3.0 целы':'Pulse 3.0 verified','Файлы обновлены':'Files updated','Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'No reinstall needed. Check the path and reload Pulse if Chrome shows an older version.',
+ 'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.':'Go to chrome://extensions and click Reload on the Pulse card. No need to load the folder again.',
+ 'Папка':'Folder','Версия на диске':'Version on disk','Проверено':'Verified','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.':'Paste the address in Chrome. Reloading ends active audio processing. Your profiles stay in Chrome.',
+ 'Восстановить Pulse?':'Repair Pulse?','Обновить до 3.0?':'Update to 3.0?','Проверь папку и версию перед записью.':'Check the folder and version before installing.',
+ 'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.':'Unknown previous version. Make sure this is the original Pulse folder.',
+ 'Не найдено':'Missing','Новая версия':'New version','Добавить / заменить':'Add / replace','Восстановить Pulse':'Repair Pulse','Установить 3.0':'Install 3.0','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.':'Local edits to replaced files will be lost. Your Chrome profiles will be kept.',
+ 'Светлая тема':'Light theme','Сменить тему':'Switch theme','Тише':'Quieter','Громче':'Louder','Демонстрация умной шкалы':'Smart volume preview',
+ 'Адрес скопирован':'Address copied','Установка…':'Installing…',
+ 'Выбор папки недоступен. Открой сайт в настольном Chrome или скачай ZIP на главной и замени файлы в прежней папке Pulse.':'Open this page in desktop Chrome or download the ZIP and replace files in the original folder.'
+}
+function localize(v){
+ if(!english)return v
+ return Object.hasOwn(dictionary,v)?dictionary[v]:v.replace(' из ',' of ')
+}
+if(english){
+ document.documentElement.lang='en'
+ const root=document.querySelector('main')
+ function translate(n){
+   if(n.nodeType===3){
+     const old=n.data.trim()
+     if(old&&Object.hasOwn(dictionary,old))n.data=n.data.replace(old,dictionary[old])
+   }else if(n.nodeType===1){
+     for(const a of ['title','aria-label'])if(n.hasAttribute(a))n.setAttribute(a,localize(n.getAttribute(a)))
+     n.childNodes.forEach(translate)
+   }
+ }
+ translate(root)
+ new MutationObserver(events=>events.forEach(e=>e.addedNodes.forEach(translate))).observe(document.getElementById('updater'),{subtree:true,childList:true})
+}

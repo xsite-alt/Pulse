@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
-<title>Pulse — Расширение для Chrome</title>
+<title>Pulse</title>
 <meta name="description" content="Громкость от 0 до 300%, микшер вкладок и эквалайзер. Скачай или обнови Pulse для Chrome.">
-<meta property="og:type" content="website"><meta property="og:title" content="Pulse — Расширение для Chrome">
+<meta property="og:type" content="website"><meta property="og:title" content="Pulse">
 <meta property="og:description" content="Управляй звуком вкладок, выравнивай громкость и сохраняй настройки для каждого сайта.">
 <meta property="og:url" content="https://xsite-alt.github.io/Pulse/">
 <meta property="og:image" content="https://xsite-alt.github.io/Pulse/assets/pulse.jpg">
@@ -418,7 +418,6 @@ function route(){
  $('updater').hidden=!update;$('home').hidden=update
  $('overview').toggleAttribute('aria-current',!update)
  $('update').toggleAttribute('aria-current',update)
- document.title=update?'Обновиться до 2.0 · Pulse':'Pulse — звук каждой вкладки в Chrome'
  if(update||!location.hash||location.hash==='#home')window.scrollTo(0,0)
  else if(['#features','#install','#finish'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()
  $('navLink').href=update?'#home':'#update'

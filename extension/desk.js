@@ -1,6 +1,64 @@
 const $=q=>document.querySelector(q)
 let prefs,me,job,busy=false,dirty=false,dragging=false,signature='',last=[],active={},status={}
 const seen=new Map()
+let pins=[],order=[],moving=null,sites={},sessionKey,masterBusy=false
+function storeOrder(){
+ signature=''
+ chrome.storage.session.set({[sessionKey]:{pins,order}})
+ refresh()
+}
+function positionOf(id){
+ const pos=order.indexOf(id)
+ return pos<0?Number.MAX_SAFE_INTEGER:pos
+}
+function arrange(panel,id){
+ const pinned=pins.includes(id)
+ panel.dataset.id=id
+ const handle=node('button','grip','⠿')
+ handle.title=tr('Перетащи для сортировки','Drag to reorder')
+ handle.draggable=true
+ handle.ondragstart=e=>{
+   moving=id;dragging=true
+   e.dataTransfer.setData('text/plain',String(id))
+   e.dataTransfer.effectAllowed='move'
+ }
+ handle.ondragend=()=>{moving=null;dragging=false;refresh()}
+ panel.ondragover=e=>{if(moving!=null&&moving!==id){e.preventDefault();panel.classList.add('over')}}
+ panel.ondragleave=()=>panel.classList.remove('over')
+ panel.ondrop=e=>{
+   e.preventDefault();panel.classList.remove('over')
+   if(moving==null||moving===id)return
+   const list=[...document.querySelectorAll('main section[data-id]')].map(el=>+el.dataset.id)
+   const target=list.indexOf(id)
+   list.splice(list.indexOf(moving),1);list.splice(target,0,moving)
+   order=[...list,...order.filter(x=>!list.includes(x))]
+   pins=pins.filter(x=>x!==moving);if(pinned)pins.push(moving)
+   moving=null;dragging=false;storeOrder()
+ }
+ const pin=button(pinned?'★':'☆',()=>{
+   pins=pinned?pins.filter(x=>x!==id):[...pins,id];storeOrder()
+ },'pin')
+ pin.title=tr('Закрепить вверху','Pin to top')
+ pin.setAttribute('aria-pressed',pinned)
+ panel.firstChild.prepend(handle)
+ panel.firstChild.append(pin)
+}
+function displayMaster(n){
+ $('#master').value=n
+ $('#master').style.setProperty('--x',n+'%')
+ $('#unity').textContent=n+'%'
+}
+async function setMaster(n){
+ displayMaster(n)
+ if(masterBusy)return
+ masterBusy=true
+ try{
+   do{
+     n=+$('#master').value
+     await chrome.runtime.sendMessage({to:'audio',op:'master',privateMode:!!me.incognito,value:n})
+   }while(n!==+$('#master').value)
+ }catch(e){warn(e)}finally{masterBusy=false}
+}
 const tr=(a,b)=>prefs.lang==='en'?b:a
 const node=(tag,cls,text)=>{
  const el=document.createElement(tag)
@@ -53,14 +111,15 @@ function card(t,playing,muted=false){
  }
  row.append(mute)
  panel.append(row)
+ if(!muted)arrange(panel,t.id)
  const a=active[t.id]
  if(!muted&&a){
    const line=node('div','row track'),slider=node('input',''),out=node('output','')
-   slider.type='range';slider.min=1;slider.max=prefs.max
+   slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,sites[host(t.url)]?.cap||300)
    slider.setAttribute('aria-label',tr('Громкость','Volume')+' · '+name)
    function fill(v){
      slider.value=v
-     slider.style.setProperty('--x',100*(v-1)/(prefs.max-1)+'%')
+     slider.style.setProperty('--x',100*(v-1)/(slider.max-1)+'%')
      out.textContent=v+'%'
    }
    fill(a.vol)
@@ -80,10 +139,15 @@ function card(t,playing,muted=false){
      }catch(e){warn(e)}finally{pending=false;refresh()}
    }
    line.append(slider,out);panel.append(line)
+   const level=node('div','meter')
+   level.id='signal'+t.id
+   level.title=tr('Пик до общей регулировки','Peak before master')
+   panel.append(level)
  }
  return panel
 }
 function render(playing,quiet){
+ playing.sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id))||positionOf(a.id)-positionOf(b.id))
  const key=JSON.stringify([status.solo,playing.map(t=>[t.id,t.url,t.title,t.windowId,active[t.id]?.vol,active[t.id]?.game]),quiet.map(t=>[t.id,t.title,t.windowId])])
  if(key===signature||dragging)return
  signature=key
@@ -99,7 +163,7 @@ function render(playing,quiet){
 async function sample(){
  if(document.hidden)return
  const watch=last.some(t=>active[t.id]&&!active[t.id].mixerMuted&&!active[t.id].mute&&active[t.id].vol)
- const meter=watch?await chrome.runtime.sendMessage({to:'audio',op:'activity',id:me.id}).catch(()=>null):null
+ const meter=watch?await chrome.runtime.sendMessage({to:'audio',op:'meters',id:me.id}).catch(()=>null):null
  const now=performance.now()
  const playing=last.filter(t=>{
    const a=active[t.id]
@@ -107,11 +171,15 @@ async function sample(){
    if(!a)return t.audible
    if(a.mute||a.mixerMuted||!a.vol)return false
    if(typeof meter?.[t.id]!=='boolean')return t.audible
-   if(meter[t.id])seen.set(t.id,now)
+   if(meter[t.id]>.00004)seen.set(t.id,now)
    return now-(seen.get(t.id)??-Infinity)<800
  })
  render(playing,last.filter(t=>status.mutedIds?.includes(t.id)))
- if(watch&&!document.hidden&&!dirty)job=setTimeout(()=>tick(false),prefs.eco?650:300)
+ for(const t of playing){
+   const bar=$('#signal'+t.id)
+   if(bar)bar.style.setProperty('--db',Math.min(100,Math.max(0,100+40*Math.log10(meter?.[t.id]||.00001)))+'%')
+ }
+ if(watch&&!document.hidden&&!dirty)job=setTimeout(()=>tick(false),prefs.eco?600:135)
 }
 async function tick(full){
  if(busy){dirty=true;return}
@@ -121,6 +189,11 @@ async function tick(full){
      const [tabs,states,mix]=await Promise.all([chrome.tabs.query({}),call('list'),call('mixStatus')])
      last=tabs.filter(t=>t.id!==me.id&&t.incognito===me.incognito)
      active=states;status=mix
+     $('.master').hidden=!last.some(t=>active[t.id])
+     if(!$('.master').hidden&&!masterBusy){
+       const value=await chrome.runtime.sendMessage({to:'audio',op:'master',privateMode:!!me.incognito}).catch(()=>null)
+       if(!masterBusy&&value?.master!=null)displayMaster(value.master)
+     }
    }
    await sample()
  }catch(e){warn(e)}finally{busy=false;if(dirty){dirty=false;refresh()}}
@@ -131,12 +204,41 @@ function refresh(){
  if(!document.hidden)job=setTimeout(()=>tick(true),60)
 }
 async function init(){
- const data=await chrome.storage.local.get(['prefs','personal'])
+ const data=await chrome.storage.local.get(['prefs','personal','deskCompact'])
  prefs={...defaults,...data.prefs}
  me=await chrome.tabs.getCurrent()
+ sites=data.personal?.sites||{}
+ sessionKey=me.incognito?'privateOrder':'deskOrder'
+ const saved=(await chrome.storage.session.get(sessionKey))[sessionKey]
+ pins=saved?.pins||[];order=saved?.order||[]
+ displayMaster(100)
+ $('#global').textContent=tr('Общая громкость','Master volume')
+ $('#explain').textContent=tr('Для всех подключённых вкладок','All connected tabs')
+ $('#master').setAttribute('aria-label',$('#global').textContent)
+ $('#master').oninput=e=>setMaster(+e.target.value)
+ $('#unity').title=tr('Вернуть 100%','Reset to 100%')
+ $('#unity').onclick=()=>setMaster(100)
+ const compact=flag=>{
+   document.body.classList.toggle('compact',flag)
+   $('#compact').setAttribute('aria-pressed',flag)
+   $('#compact').title=tr('Компактный режим','Compact view')
+ }
+ compact(!!data.deskCompact)
+ $('#compact').onclick=()=>{
+   const flag=!document.body.classList.contains('compact')
+   compact(flag);chrome.storage.local.set({deskCompact:flag})
+ }
+ let boundsJob
+ chrome.windows?.onBoundsChanged?.addListener(w=>{
+   if(w.id!==me.windowId||w.type!=='popup'||w.state!=='normal'||me.incognito)return
+   clearTimeout(boundsJob)
+   const {left,top,width,height}=w
+   boundsJob=setTimeout(()=>chrome.storage.local.set({deskBounds:{left,top,width:Math.max(365,width),height:Math.max(250,height)}}),180)
+ })
  const root=document.documentElement
  root.lang=prefs.lang
- const light=prefs.theme==='light'||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
+ root.dataset.skin=prefs.theme;root.classList.toggle('eco',prefs.eco)
+ const light=['light','arctic'].includes(prefs.theme)||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  root.classList.toggle('light',light)
  root.dataset.accent=prefs.accent
  if(prefs.accent==='custom'&&data.personal?.color)root.style.setProperty('--accent',legible(data.personal.color,light))
@@ -148,7 +250,7 @@ async function init(){
    $('#'+id).onclick=()=>call(op).catch(warn).finally(refresh)
  }
  chrome.tabs.onUpdated.addListener((id,info)=>{if(['audible','title','url','mutedInfo'].some(k=>k in info))refresh()})
- chrome.tabs.onRemoved.addListener(id=>{seen.delete(id);refresh()})
+ chrome.tabs.onRemoved.addListener(id=>{seen.delete(id);pins=pins.filter(x=>x!==id);order=order.filter(x=>x!==id);refresh()})
  chrome.runtime.onMessage.addListener(m=>{if(m.to==='desk')refresh()})
  document.addEventListener('visibilitychange',refresh)
  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.prefs||changes.personal))location.reload()})

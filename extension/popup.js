@@ -31,7 +31,7 @@ function warn(e){
 function translate(){
  document.documentElement.lang=prefs.lang
  if(prefs.lang!=='en')return
- const dict={'Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
+ const dict={'Эффекты':'Effects','Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
  for(const el of $$('body *')){
    for(const n of el.childNodes)if(n.nodeType===3&&dict[n.data])n.data=dict[n.data]
    for(const a of ['title','aria-label'])if(dict[el.getAttribute(a)])el.setAttribute(a,dict[el.getAttribute(a)])
@@ -51,6 +51,7 @@ function clock(){
  clockJob=setTimeout(clock,1000)
 }
 function draw(){
+ drawPro()
  clock()
  $('#mono').classList.toggle('selected',!!s.mono)
  $('#mono').setAttribute('aria-pressed',!!s.mono)
@@ -64,7 +65,7 @@ function draw(){
  $('#compare').setAttribute('aria-pressed',!!s.bypass)
  $('#compare').textContent=s.bypass?tr('Исходный','Original'):'A/B'
  $('#compare').title=s.bypass?tr('Вернуть эффекты Pulse','Restore Pulse effects'):tr('Сравнить без эффектов, моно и баланса','Compare without effects, mono or balance')
- $('#compare').disabled=!s.bypass&&!s.mono&&!s.stable&&!s.balance&&!s.eq.some(Boolean)&&s.mode!=='night'
+ $('#compare').disabled=!s.bypass&&!s.mono&&!s.stable&&!s.balance&&!(s.fx||[]).some(Boolean)&&!s.eq.some(Boolean)&&s.mode!=='night'
  document.body.classList.toggle('bypass',!!s.bypass)
  $('#brand').classList.toggle('active',connected)
  $('#stable').setAttribute('aria-pressed',!!s.stable)
@@ -72,6 +73,7 @@ function draw(){
  $('#center').textContent=s.balance?(s.balance<0?'L ':'R ')+Math.abs(s.balance)+'%':tr('Центр','Center')
  $$('#extra button').forEach(b=>b.classList.toggle('selected',b.dataset.mode===s.mode))
  const num=$('#num')
+ animateDigits(num,s.vol)
  num.value=s.vol
  num.style.width=(String(s.vol).length+.18)+'ch'
  $('#vol').max=1000
@@ -84,16 +86,16 @@ function draw(){
  $$('#bands input').forEach((el,i)=>{
    fill(el,s.eq[i]);el.previousElementSibling.textContent=(s.eq[i]>0?'+':'')+s.eq[i]
  })
- const pr=profiles[site]
- const same=pr&&!!s.mono===!!pr.mono&&(!pr.stable||(pr.strength||2)===(s.strength||2))&&!!pr.stable===!!s.stable&&(pr.balance||0)===(s.balance||0)&&pr.vol===s.vol&&pr.mode===s.mode&&String(pr.eq)===String(s.eq)
+ const base=profiles[site],pr=base?.variants?.[base.last]||base
+ const same=pr&&String(pr.fx||initial().fx)===String(s.fx||initial().fx)&&s.amount===(pr.amount??100)&&s.kind===(pr.kind||"auto")&&s.speed===(pr.speed||"normal")&&!!s.mono===!!pr.mono&&(!pr.stable||(pr.strength||2)===(s.strength||2))&&!!pr.stable===!!s.stable&&(pr.balance||0)===(s.balance||0)&&pr.vol===s.vol&&pr.mode===s.mode&&String(pr.eq)===String(s.eq)
  $('#save').classList.toggle('saved',!!same)
- $('#save').title=same?tr('Профиль сохранён','Profile saved'):tr('Сохранить настройки сайта','Save site profile')
+ $('#save').title=tr('Профили сайта','Site profiles')
  $('#profile').hidden=!pr||same
  if(pr&&!same){
-   const apply=button(Math.min(pr.vol,prefs.max)+'%',()=>change({...initial(),...pr,game:s.game,mute:s.mute}))
-   apply.title=tr('Применить профиль сайта','Apply site profile')
+   const apply=button(Math.min(pr.vol,maxHere())+'%',()=>change(profileOf(pr)))
+   apply.title=tr('Применить профиль сайта','Apply site profile')+' '+(base.last||'')
    apply.setAttribute('aria-label',apply.title+' '+apply.textContent)
-   apply.prepend(tr('Профиль · ','Profile · '))
+   apply.prepend((base.last||tr('Профиль','Profile')).slice(0,9)+' · ')
    $('#profile').replaceChildren(apply)
  }
  const reset=$('#reset')
@@ -108,19 +110,44 @@ function iconNode(k){
  return tmp.firstChild
 }
 let restore=null,undoTimer
+// Keep a single outstanding audio update and the latest desired full state.
+// A stop remains ordered after any active drag.
+let sending=false
+const changes=[]
+async function flushChanges(){
+ if(sending)return
+ sending=true
+ while(changes.length){
+   const task=changes.shift()
+   try{task.resolve(await rpc(task.op,task.value))}catch(e){task.reject(e)}
+ }
+ sending=false
+}
+function pushChange(op,value){
+ return new Promise((resolve,reject)=>{
+   const last=changes.at(-1)
+   if(last&&op==='set'&&last.op==='set'){changes.pop();last.resolve(null)}
+   changes.push({op,value,resolve,reject});flushChanges()
+ })
+}
 async function change(patch,stop=false){
  const n=++revision
  $('#error').hidden=true
+ if(stop)past.length=0
  if(!stop){clearTimeout(undoTimer);restore=null}
  const last=s.vol>0?s.vol:(s.lastPositive||100)
  const original=s
+ if(!stop)remember(patch)
+ if(patch.mode==='night'&&!patch.fx)patch={...patch,fx:[...(s.fx||initial().fx).slice(0,4),100]}
+ if(s.mode==='night'&&patch.mode&&patch.mode!=='night'&&!patch.fx)patch={...patch,fx:[...(s.fx||initial().fx).slice(0,4),0]}
  s={...s,...patch}
- if(['mono','stable','strength','balance','eq','mode'].some(k=>k in patch)&&!('bypass'in patch))s.bypass=false
+ if(['fx','amount','kind','speed','mono','stable','strength','balance','eq','mode'].some(k=>k in patch)&&!('bypass'in patch))s.bypass=false
  s.lastPositive=patch.vol>0?patch.vol:(patch.lastPositive||last)
- s.vol=clamp(s.vol,prefs.max)
+ s.vol=clamp(s.vol,maxHere())
  draw()
  try{
-   await rpc(stop?'stop':'set',s)
+   const accepted=await pushChange(stop?'stop':'set',s)
+   if(n===revision&&accepted?.vol!=null)s=accepted
    if(n===revision){connected=!stop;draw();if(stop){
      restore=original
      clearTimeout(undoTimer)
@@ -141,13 +168,18 @@ function ticks(){
  }))
 }
 function controls(){
+ setupPro()
  $('#desk').onclick=async()=>{
    const url=chrome.runtime.getURL('desk.html')
    const existing=(await chrome.tabs.query({})).find(t=>t.url===url&&t.incognito===tab.incognito)
    if(existing){
      await chrome.tabs.update(existing.id,{active:true})
      await chrome.windows.update(existing.windowId,{focused:true})
-   }else await chrome.windows.create({url,type:'popup',width:428,height:550,incognito:!!tab.incognito})
+   }else {
+     const {deskBounds}=await chrome.storage.local.get('deskBounds')
+     const opts={url,type:'popup',width:428,height:550,incognito:!!tab.incognito}
+     try{await chrome.windows.create({...opts,...deskBounds})}catch{await chrome.windows.create(opts)}
+   }
    window.close()
  }
  $('#mono').title=tr('Оба канала в каждом наушнике','Both channels in each ear')
@@ -184,21 +216,16 @@ function controls(){
  $('.hero').onwheel=e=>{e.preventDefault();volume(s.vol-Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?1:(siteView.step||prefs.step)))}
  $('#mute').onclick=()=>s.mixerMuted?mixAction('mixOne',{id:tab.id}):s.vol?change({mute:!s.mute}):volume(s.lastPositive||100)
  $('#reset').onclick=()=>restore?change(restore):connected&&change(initial(),true)
- $('#clear').onclick=()=>change({mode:'flat',eq:presets.flat})
+ $('#clear').onclick=()=>change({mode:'flat',eq:presets.flat,amount:100})
  $('#save').disabled=!site
- $('#save').onclick=async()=>{
-   profiles[site]={mono:!!s.mono,strength:s.strength,stable:s.stable,balance:s.balance,vol:s.vol,mode:s.mode,eq:[...s.eq]}
-   await chrome.storage.local.set({profiles})
-   draw();saved()
-   $('#save').innerHTML='✓'
-   setTimeout(()=>$('#save').innerHTML=svg('save'),1100)
- }
+ $('#save').onclick=()=>openManager(true)
  for(const b of $$('nav button'))b.onclick=()=>{
+   if(b.dataset.tab!=='mix')$('#invite').hidden=true
    $$('nav button').forEach(x=>x.classList.toggle('selected',x===b))
    $$('article').forEach(x=>x.hidden=x.id!==b.dataset.tab)
  }
  Object.entries(presets).forEach(([mode,eq],i)=>{
-   const b=button(tr(['Ровно','Бас','Голос','Ночь'][i],['Flat','Bass','Voice','Night'][i]),()=>change({mode,eq}))
+   const b=button(tr(['Ровно','Бас','Голос','Ночь'][i],['Flat','Bass','Voice','Night'][i]),()=>change({mode,eq,amount:100}))
    b.dataset.mode=mode
    $('#modes').append(b)
  })
@@ -225,7 +252,7 @@ function saved(){
    title.textContent=brand(name)+' · '+pr.vol+'%'
    row.className='saved'
    row.append(title,button(tr('Удалить','Remove'),async()=>{
-     delete profiles[name];await chrome.storage.local.set({profiles});saved();draw()
+     if(!confirm(tr('Удалить все профили сайта?','Delete all profiles for this site?')))return;delete profiles[name];await chrome.storage.local.set({profiles});saved();draw()
    }))
    list.append(row)
  }
@@ -304,7 +331,7 @@ function renderTabs(playing,active,status){
    row.append(b,mute)
    if(active[t.id]){
      const slider=document.createElement('input')
-     slider.type='range';slider.min=1;slider.max=prefs.max
+     slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,personal.sites[host(t.url)]?.cap||300)
      slider.setAttribute('aria-label',tr('Громкость','Volume')+' · '+t.title)
      fill(slider,active[t.id].vol)
      let busy=false,wanted
@@ -348,13 +375,14 @@ function renderStars(){
    const eq=presets[key]||extraEQ[key]
    const patch=key.startsWith('@')?library[key.slice(1)]:eq&&{mode:key,eq}
    if(!patch)continue
-   const b=button('★ '+titleOf(key,prefs.lang),()=>change(patch))
+   const b=button('★ '+titleOf(key,prefs.lang),()=>change({amount:100,...patch}))
    b.title=titleOf(key,prefs.lang)
    row.append(b)
  }
 }
 function theme(){
- document.documentElement.classList.toggle('light',prefs.theme==='light'||(prefs.theme==='auto'&&system.matches))
+ document.documentElement.dataset.skin=prefs.theme
+ document.documentElement.classList.toggle('light',['light','arctic'].includes(prefs.theme)||(prefs.theme==='auto'&&system.matches))
  document.documentElement.classList.toggle('mini',!!prefs.compact&&!$('main').hidden)
  document.documentElement.dataset.accent=prefs.accent
  const custom=prefs.accent==='custom'&&personal.color
@@ -381,7 +409,7 @@ function settings(){
    el.onchange=async()=>{
      prefs[key]=['step','max','duck','fade'].includes(key)?+el.value:['eco','smart'].includes(key)?el.value==='true':el.value
      theme()
-     s.vol=clamp(s.vol,prefs.max)
+     s.vol=clamp(s.vol,maxHere())
      ticks();draw()
      try{
        await rpc('prefs',prefs)
@@ -392,7 +420,7 @@ function settings(){
  saved()
 }
 async function init(){
- const data=await chrome.storage.local.get(['prefs','profiles','library','personal'])
+ const data=await chrome.storage.local.get(['prefs','profiles','library','personal','seen30'])
  prefs={...defaults,...data.prefs};profiles=Object.assign(Object.create(null),data.profiles)
  library=Object.assign(Object.create(null),data.library)
  if(data.prefs?.wave===false&&!data.prefs.visual)prefs.visual='off'
@@ -400,6 +428,16 @@ async function init(){
  site=host(tab.url)
  personal={...personalDefaults,...data.personal}
  siteView=personal.sites[site]||{}
+ const dismissWizard=()=>{$('#invite').hidden=true;return chrome.storage.local.set({seen30:true})}
+ $('#getStarted').textContent=tr('Настроить звук под себя →','Find your sound →')
+ $('#setupSound').textContent=tr('Мастер звука · Ввести код ↗','Sound setup · Enter code ↗')
+ $('#skipWizard').title=tr('Пропустить','Skip')
+ $('#skipWizard').onclick=dismissWizard
+ $('#getStarted').onclick=$('#setupSound').onclick=async()=>{
+   await dismissWizard()
+   await chrome.tabs.create({url:chrome.runtime.getURL('wizard.html')})
+ }
+ $('#invite').hidden=!!data.seen30||!!prefs.compact
  $('#personalize').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('customize.html')+'?site='+encodeURIComponent(site)})
 
  $('#site').textContent=site?brand(site):tab.title

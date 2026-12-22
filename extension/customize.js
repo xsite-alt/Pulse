@@ -40,17 +40,36 @@ function stars(){
 function sites(){
  const name=$('domain').value,rule=config.personal.sites[name]
  $('start').value=rule?.panel||'mix'
- $('step').value=rule?.step||0
+ $('step').value=rule?.step||0;$('cap').value=rule?.cap||0
  for(const id of ['siteReset','step','start'])$(id).disabled=!name
 }
 const counts=d=>t('Профилей сайтов — ','Site profiles — ')+Object.keys(d.profiles).length+t(' · Своих пресетов — ',' · Custom presets — ')+Object.keys(d.library).length
 async function init(){
  config=await snapshot()
  lang=config.prefs.lang
- light=config.prefs.theme==='light'||(config.prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)
+ document.documentElement.dataset.skin=config.prefs.theme
+ document.documentElement.classList.toggle('eco',config.prefs.eco)
+ light=['light','arctic'].includes(config.prefs.theme)||(config.prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)
  document.documentElement.classList.toggle('light',light)
  document.documentElement.lang=lang
  if(lang==='en')document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset.en)
+ $('openWizard').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('wizard.html')})
+ const {upgrade30,backupWarning}=await chrome.storage.local.get(['upgrade30','backupWarning'])
+ if(backupWarning)note(t('Нет места для копии. Используй экспорт JSON.','Backup storage full. Use JSON export.'))
+ if(upgrade30?.snapshot){
+   $('savedUpgrade').hidden=false
+   $('upgradeLabel').textContent=t('Копия настроек до перехода на ','Settings before upgrading to ')+upgrade30.to
+   $('getUpgrade').onclick=()=>{
+     const a=document.createElement('a')
+     a.download='Pulse-settings-'+upgrade30.from+'.json'
+     a.href=URL.createObjectURL(new Blob([JSON.stringify(upgrade30.snapshot)],{type:'application/json'}))
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+   }
+   $('forgetUpgrade').onclick=async()=>{
+     if(!confirm(t('Удалить эту копию?','Delete this backup?')))return
+     await chrome.storage.local.remove('upgrade30');$('savedUpgrade').hidden=true
+   }
+ }
  accent();stars()
  $('color').oninput=()=>{config.personal.color=$('color').value;config.prefs.accent='custom';accent()}
  $('color').onchange=()=>save(true)
@@ -72,8 +91,8 @@ async function init(){
  for(const key of [...names].sort())$('domain').add(new Option(key,key))
  if(names.has(current))$('domain').value=current
  $('domain').onchange=sites;sites()
- $('start').onchange=$('step').onchange=()=>{
-   config.personal.sites[$('domain').value]={panel:$('start').value,step:+$('step').value}
+ $('cap').onchange=$('start').onchange=$('step').onchange=()=>{
+   config.personal.sites[$('domain').value]={panel:$('start').value,step:+$('step').value,cap:+$('cap').value}
    save()
  }
  $('siteReset').onclick=()=>{delete config.personal.sites[$('domain').value];sites();save()}
@@ -91,11 +110,11 @@ async function init(){
    $('preview').hidden=true;preview=null
    if(!f)return
    try{
-     if(f.size>2000000)throw Error()
+     if(f.size>12000000)throw Error()
      preview=validateSnapshot(JSON.parse(await f.text()))
      $('summary').textContent=counts(preview)+t('. Эти данные заменят текущие. Предыдущую копию можно вернуть до закрытия браузера.','. This replaces your settings. Undo is available for this browser session.')
      $('preview').hidden=false;note('')
-   }catch{note(t('Нужен корректный JSON Pulse до 2 МБ. Изменений нет.','Choose a valid Pulse JSON under 2 MB. Nothing changed.'))}
+   }catch{note(t('Нужен корректный JSON Pulse до 12 МБ. Изменений нет.','Choose a valid Pulse JSON under 12 MB. Nothing changed.'))}
  }
  $('cancel').onclick=()=>{preview=null;$('preview').hidden=true}
  $('apply').onclick=async()=>{

@@ -1,4 +1,4 @@
-const presetNames={flat:['Ровно','Flat'],bass:['Бас','Bass'],voice:['Голос','Voice'],night:['Ночь','Night'],music:['Музыка','Music'],movie:['Кино','Movies'],games:['Игры','Games'],podcast:['Подкаст','Podcast']}
+const presetNames={flat:['Ровно','Flat'],bass:['Бас','Bass'],voice:['Голос','Voice'],night:['Ночь','Night'],music:['Музыка','Music'],movie:['Кино','Movies'],games:['Игры','Games'],podcast:['Подкаст','Podcast'],acoustic:['Акустика','Acoustic'],soft:['Мягкие ВЧ','Soft highs'],detail:['Детали','Detail']}
 const layoutKeys=['wave','ticks','game','stable','compare','mix']
 const personalDefaults={color:'',hidden:[],stars:[],sites:{}}
 function legible(hex,light){
@@ -13,12 +13,12 @@ function titleOf(key,lang){
 function validateSnapshot(raw){
  const bad=()=>{throw Error('invalid')}
  const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
- const validName=k=>typeof k==='string'&&k.length>0&&k.length<=26&&!/[\x00-\x1f]/.test(k)&&!['__proto__','prototype','constructor'].includes(k)
+ const validName=k=>typeof k==='string'&&k.trim().length>0&&k.length<=26&&!/[\x00-\x1f]/.test(k)&&!['__proto__','prototype','constructor'].includes(k)
  const domain=k=>/^[a-z0-9.\-:\[\]]{1,253}$/i.test(k)&&host('https://'+k)===k&&!Object.hasOwn(Object.prototype,k)
  const int=(n,l,h)=>Number.isInteger(n)&&n>=l&&n<=h
  if(!object(raw)||raw.app!=='Pulse'||raw.schema!==1||!object(raw.prefs)||!object(raw.personal))bad()
  const prefs={...defaults}
- const choices={theme:['light','dark','auto'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','dots','bars','line','off']}
+ const choices={theme:['light','dark','auto','midnight','graphite','arctic','lavender','oled'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','dots','bars','line','off']}
  for(const k of Object.keys(defaults)){
    if(!Object.hasOwn(raw.prefs,k))continue
    const v=raw.prefs[k]
@@ -37,20 +37,30 @@ function validateSnapshot(raw){
      !int(v.balance??0,-100,100)||!int(v.strength??2,1,3)||typeof (v.stable??false)!=='boolean'||
      ![...Object.keys(presetNames),'custom'].includes(v.mode))bad()
    if(v.mono!==undefined&&typeof v.mono!=='boolean')bad()
-   return {mono:!!v.mono,eq:v.eq,balance:v.balance??0,strength:v.strength??2,stable:v.stable??false,mode:v.mode}
+   const {amount=100,kind='auto',speed='normal'}=v
+   if(!int(amount,0,100)||!['auto','music','speech'].includes(kind)||!['fast','normal','slow'].includes(speed))bad()
+   const fx=v.fx??[0,0,0,0,0]
+   if(!Array.isArray(fx)||fx.length!==5||!fx.every(n=>int(n,0,100)))bad()
+   return {fx,amount,kind,speed,mono:!!v.mono,eq:v.eq,balance:v.balance??0,strength:v.strength??2,stable:v.stable??false,mode:v.mode}
  }
  const library=map(raw.library,validName,audioEntry)
  const profiles=map(raw.profiles,domain,v=>{
    if(!int(v.vol,0,300))bad()
-   return {...audioEntry(v),vol:v.vol}
+   const variants=map(v.variants??{},validName,x=>{
+     if(!int(x.vol,0,300))bad()
+     return {...audioEntry(x),vol:x.vol}
+   })
+   if(v.last!==undefined&&(typeof v.last!=='string'||(v.last&&!Object.hasOwn(variants,v.last))))bad()
+   return {...audioEntry(v),vol:v.vol,variants,last:v.last||''}
  })
  const {color,hidden,stars,sites}=raw.personal
  if(typeof color!=='string'||(color!==''&&!/^#[a-f0-9]{6}$/i.test(color))||
    !Array.isArray(hidden)||!hidden.every(k=>layoutKeys.includes(k))||
    !Array.isArray(stars)||stars.length>4||!stars.every(k=>typeof k==='string'&&(Object.hasOwn(presetNames,k)||(k.startsWith('@')&&Object.hasOwn(library,k.slice(1))))))bad()
  const clean=map(sites,domain,v=>{
-   if(![0,1,2,5,10,25].includes(v.step)||!['mix','eq','sound'].includes(v.panel))bad()
-   return {step:v.step,panel:v.panel}
+   if(![0,1,2,5,10,25].includes(v.step)||!['mix','eq','sound','fx'].includes(v.panel))bad()
+   if(![0,100,150,200,300].includes(v.cap??0))bad()
+   return {step:v.step,panel:v.panel,cap:v.cap||0}
  })
  return {prefs,profiles,library,personal:{color,hidden:[...new Set(hidden)],stars:[...new Set(stars)],sites:clean}}
 }

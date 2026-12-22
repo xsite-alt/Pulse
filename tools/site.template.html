@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
-<title>Pulse — Расширение для Chrome</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; worker-src data:; connect-src data:; media-src blob:; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Pulse</title>
 <meta name="description" content="Громкость от 0 до 300%, микшер вкладок и эквалайзер. Скачай или обнови Pulse для Chrome.">
-<meta property="og:type" content="website"><meta property="og:title" content="Pulse — Расширение для Chrome">
+<meta property="og:type" content="website"><meta property="og:title" content="Pulse">
 <meta property="og:description" content="Управляй звуком вкладок, выравнивай громкость и сохраняй настройки для каждого сайта.">
 <meta property="og:url" content="https://xsite-alt.github.io/Pulse/">
 <meta property="og:image" content="https://xsite-alt.github.io/Pulse/assets/pulse.jpg">
@@ -170,52 +170,55 @@ main:has(#home[hidden]){max-width:940px}
 #demo #sources button[aria-pressed=true],#presets button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
 #demo #sources button{margin:0}
 html{overflow-x:clip}
+#eqDemo input{writing-mode:vertical-lr;direction:rtl;accent-color:var(--blue);cursor:ns-resize;width:8%;height:88px;margin:0}
+.demoBus,#kinds{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);padding:12px 0;border-bottom:1px solid var(--border)}
+.demoBus input{min-width:0;width:50px;flex:1;accent-color:var(--blue)}
+#busValue{width:40px;color:var(--blue)}
+#kinds{border:0;padding:0;justify-content:center;width:100%;gap:4px}
+#kinds button{min-width:0;padding:8px;font-size:13px;background:transparent;color:var(--dim)}
+#kinds [aria-pressed=true]{background:var(--tint);color:var(--blue)}
+#saveTone,#normalize{margin:16px auto 0;align-self:center;height:42px;color:var(--blue);font-size:14px}
+@media(max-width:480px){#kinds button{font-size:11px;padding:7px 4px}.demoBus{font-size:11px}}
+STUDIO_CSS
 </style>
 <main>
 <header><a href="#home" id="top"><img id="logo" alt="">Pulse</a>
-<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 2.0</a></div>
-<div class="actions"><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme" aria-label="Светлая тема" title="Сменить тему">☼</button></div></header>
+<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 3.0</a></div>
+<div class="actions"><button id="lang">EN</button><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme" aria-label="Светлая тема" title="Сменить тему">☼</button></div></header>
 <section id="home">
 <div id="splash">
 <div class="art"><svg id="ribbon" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="silk"><stop stop-color="#628fff" stop-opacity="0"/><stop offset=".32" stop-color="#6dbeff"/><stop offset=".6" stop-color="#70e6ff"/><stop offset=".84" stop-color="#ac8bff"/><stop offset="1" stop-color="#986eff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#silk)"></g></svg></div>
-<div class="intro"><span class="eyebrow">Pulse 2.0 для Chrome</span>
+<div class="intro"><span class="eyebrow">Pulse 3.0 для Chrome</span>
 <h1>Каждой вкладке<br><span>свой звук.</span></h1>
 <p>Убавь музыку, чтобы расслышать стрим. Усиль тихое видео до 300% и сохрани любимые настройки для каждого сайта.</p>
-<div class="buttons"><a id="download" class="primary" href="ZIP_URL" download="Pulse-2.0.zip">Скачать Pulse 2.0 <span>↓</span></a><a href="#features">Что умеет Pulse</a></div>
-<small>Бесплатно · Chrome 116+ на компьютере · Без регистрации</small></div>
+<div class="buttons introButtons"><button id="startSetup">Подобрать звук</button><a id="download" class="primary" href="ZIP_URL" download="Pulse-3.0.zip">Скачать Pulse 3.0 <span>↓</span></a><a href="#features">▶ Послушать демо</a></div>
+<small>Бесплатно · Без рекламы · Открытый код · Chrome 116+ на ПК</small></div>
 <div id="demo"><div class="row"><b id="service">YouTube</b><span>Демо микшера</span></div>
 <div class="row"><button id="minus" aria-label="Тише">−</button><output>100<span>%</span></output><button id="plus" aria-label="Громче">+</button></div>
 <svg id="demoLines" aria-hidden="true"></svg>
 <input type="range" id="slider" min="0" max="400" value="200" aria-label="Демонстрация умной шкалы">
 <div class="row"><span>0%</span><span>50%</span><span>100%</span><span>200%</span><span>300%</span></div>
 <div id="sources"><button>YouTube</button><button>Twitch</button><button>Spotify</button></div>
-<small>Выбери вкладку и подвигай ползунок. Это демо.</small></div></div>
-<div id="features"><div class="kicker">Возможности</div><h2>Что ты слушаешь сегодня?</h2>
-<div class="tiles">
-<div class="tile mix"><div><span class="kicker">Новое в 2.0</span><h3>Стрим и музыку одновременно</h3><p>Открой микшер отдельным окном. Нажми «Соло» у стрима, чтобы на время заглушить музыку. Нажми ещё раз, чтобы вернуть её на прежней громкости.</p></div>
-<div class="channels"><div><b>Twitch</b><i></i><span>100%</span><button id="solo" aria-pressed="false">Соло</button></div><div id="music"><b>Spotify</b><i></i><span>35%</span></div></div></div>
-<div class="tile"><h3>Интервью с тихим голосом</h3><p>Подчеркни речь пресетом «Голос». Для точной настройки есть 10 полос эквалайзера. Посмотри, как меняется кривая.</p>
-<div id="eqDemo"></div><div id="presets"><button>Голос</button><button>Бас</button><button>Музыка</button><button>Ровно</button></div></div>
-<div class="tile"><h3>Плейлист без резких скачков</h3><p>Стабилизация усиливает тихие фрагменты и приглушает громкие. В Pulse можно выбрать одну из трёх степеней обработки.</p>
-<div id="levels" aria-hidden="true"></div><button id="normalize" aria-pressed="true">Стабилизация</button></div>
-<div class="tile"><div class="symbol">☾</div><h3>Видео перед сном</h3><p>Поставь таймер на 5–120 минут. В последние 10 секунд звук плавно затихнет. Остальные вкладки продолжат звучать.</p></div>
-<div class="tile"><div class="symbol">A/B</div><h3>Любимый альбом</h3><p>Сравни оригинал и свой пресет на одной громкости. Сохрани удачный вариант для сайта и возвращай его одним нажатием.</p></div>
-</div></div>
+<small>Шкала для примера. Живой звук — в студии ниже.</small></div></div>
+STUDIO_HTML
+<dialog id="soundSetup"><div id="wizard"></div></dialog>
 <div id="finish"><img alt="" width="56" height="56"><h2>Понравилось? Скачивай Pulse.</h2><p>Открой первый ролик и настрой звук под себя.</p>
-<a class="primary" id="get" download="Pulse-2.0.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 2.0 →</a></div>
+<a class="primary" id="get" download="Pulse-3.0.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 3.0 →</a></div>
 <div id="install"><h2>Как установить Pulse</h2><div class="steps">
 <div><b>01　Распакуй архив</b><p>Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.</p></div>
 <div><b>02　Открой расширения</b><p>Вставь адрес в Chrome и включи режим разработчика.</p><button id="copy">Скопировать chrome://extensions</button></div>
 <div><b>03　Подключи Pulse</b><p>Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.</p></div>
 </div></div></section>
 <section id="updater" hidden>
-<aside><span>Обновление для Chrome</span><h1>Pulse 2.0</h1>
+<aside><span>Обновление для Chrome</span><h1>Pulse 3.0</h1>
 <svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
-<h3>Что нового в 2.0</h3><ul><li>Открой микшер в отдельном окне.</li><li>Оставь звук одной вкладки или верни его выборочно.</li><li>Попробуй таймер сна и моно в разделе «Звук».</li></ul></aside>
+<h3>Что нового в 3.0</h3><ul><li>Сравни варианты в мастере звука.</li><li>Перенеси пресет с телефона по коду.</li><li>Сохрани копию прежних файлов перед установкой.</li></ul></aside>
 <article><nav><span>01　Папка</span><span>02　Проверка</span><span>03　Готово</span></nav>
-<h2 id="heading"></h2><p id="message" role="status"></p>
+<button id="detect">Проверить версию расширения</button><small id="detected" role="status"></small><h2 id="heading"></h2><p id="message" role="status"></p>
 <div id="info"></div>
 <details id="diff" hidden><summary>Изменения по файлам</summary><div id="files"></div></details>
+<a id="backupZip" hidden>↓ Скачать копию прежних файлов</a>
+<small id="backupHint" hidden>Профили хранятся в Chrome. До обновления их можно сохранить через «Экспорт JSON» в настройках Pulse.</small>
 <progress hidden></progress>
 <div class="buttons"><button id="run"></button><button id="back" hidden>Другая папка</button></div>
 <small id="note"></small>
@@ -224,6 +227,7 @@ html{overflow-x:clip}
 <button id="chromePage" hidden>Открыть chrome://extensions ↗︎</button><footer><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
 <script>
 const bundle=PAYLOAD
+STUDIO_I18N
 const $=id=>document.getElementById(id),btn=$('run'),bar=document.querySelector('progress')
 $('logo').src='data:image/png;base64,'+bundle['icon.png']
 $('theme').onclick=()=>{
@@ -243,24 +247,26 @@ const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
 let folder,original,phase,version
 function screen(step,title,msg,rows,label,note){
  phase=step
+ $('backupHint').hidden=step!==1
  document.querySelectorAll('#updater nav span').forEach((e,i)=>e.classList.toggle('active',i<=step))
  $('heading').textContent=title;$('message').textContent=msg
  $('info').replaceChildren()
  for(const [left,right] of rows){
    const row=document.createElement('div');row.className='row'
    const key=document.createElement('span'),val=document.createElement('b')
-   key.textContent=left;val.textContent=right;row.append(key,val);$('info').append(row)
+   key.textContent=left;val.textContent=localize(right);row.append(key,val);$('info').append(row)
  }
  $('diff').hidden=true;$('diff').open=false
  btn.textContent=label;$('back').hidden=step!==1;$('note').textContent=note
 }
 function start(error){
  original=null
- screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','2.0.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
+ prepareBackup(null)
+ screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','3.0.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
 }
 function done(clean){
  original=null
- screen(2,clean?'Файлы Pulse 2.0 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','2.0.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
+ screen(2,clean?'Файлы Pulse 3.0 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','3.0.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
  $('back').hidden=false
 }
 async function get(name){
@@ -283,7 +289,7 @@ async function selectFolder(){
  if(old){
    let m
    try{m=JSON.parse(new TextDecoder().decode(old))}catch{throw Error('Повреждён manifest.json. Проверь путь и распакуй ZIP в прежнюю папку.')}
-   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.0\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–2.0.0. Ничего не изменено.')
+   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.[0-9]\.\d+|3\.0\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–3.0.0. Ничего не изменено.')
    version=m.version
  }else{
    for await(const item of folder.keys()){
@@ -299,8 +305,9 @@ async function selectFolder(){
  const diff=names.filter(n=>backup[n]&&!equal(bytes(n),backup[n]))
  if(!missing.length&&!diff.length)return done(true)
  original=backup
- const repair=!version||version==='2.0.0'
- screen(1,repair?'Восстановить Pulse?':'Обновить до 2.0?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','2.0.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 2.0','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
+ prepareBackup(original,version)
+ const repair=!version||version==='3.0.0'
+ screen(1,repair?'Восстановить Pulse?':'Обновить до 3.0?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','3.0.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 3.0','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
  $('files').textContent=[...missing.map(n=>'＋ '+n),...diff.map(n=>'↻ '+n)].join('\n')
  $('diff').hidden=false
 }
@@ -328,7 +335,7 @@ async function install(){
        else if(await get(name))await folder.removeEntry(name)
      }catch{failed=true}
    }
-   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 2.0 в прежнюю папку.':e.message+' Обновление не применено.')
+   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 3.0 в прежнюю папку.':e.message+' Обновление не применено.')
  }finally{bar.hidden=true}
  done(false)
 }
@@ -345,7 +352,7 @@ btn.onclick=async()=>{
    else await selectFolder()
  }catch(e){
    if(e.name==='AbortError')start()
-   else start(e.name==='NotAllowedError'?'Chrome не предоставил доступ. Выбери папку Pulse и разреши запись.':e.message)
+   else start(english?'Check the chosen Pulse folder and write access. If recovery fails, extract the ZIP into the original folder.':e.name==='NotAllowedError'?'Chrome не предоставил доступ. Выбери папку Pulse и разреши запись.':e.message)
  }finally{btn.disabled=$('back').disabled=false}
 }
 const lines=$('lines').parentNode.cloneNode(true)
@@ -356,7 +363,7 @@ $('demoLines').replaceWith(lines)
 const slider=$('slider')
 function showVolume(){
  const v=+slider.value,vol=Math.round(v<=200?v/2:v-100)
- document.querySelector('output').firstChild.data=vol
+ document.querySelector('#demo output').firstChild.data=vol
  slider.style.setProperty('--fill',v/4+'%')
  slider.setAttribute('aria-valuetext',vol+'%')
  lines.style.transform='scaleY('+(.13+Math.min(1.35,vol/120))+')'
@@ -364,11 +371,11 @@ function showVolume(){
 }
 slider.oninput=showVolume
 for(const [id,delta] of [['plus',5],['minus',-5]])$(id).onclick=()=>{
- const vol=+document.querySelector('output').firstChild.data+delta
+ const vol=+document.querySelector('#demo output').firstChild.data+delta
  slider.value=vol<=100?vol*2:vol+100;showVolume()
 }
 showVolume()
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('chrome://extensions');$('copy').textContent='Адрес скопирован'}catch{$('copy').textContent='chrome://extensions'}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('chrome://extensions');$('copy').textContent=localize('Адрес скопирован')}catch{$('copy').textContent='chrome://extensions'}}
 $('get').href=$('download').href
 document.querySelector('#finish img').src=$('logo').src
 for(let i=0;i<44;i++){
@@ -396,8 +403,34 @@ switcher('sources',(i,name)=>{
  showVolume()
 })
 const curves=[[-8,-5,-2,-1,0,1,2,1,0,-1],[5,6,4,1,0,-1,0,0,1,1],[2,2,1,0,-1,0,1,1,2,1],Array(10).fill(0)]
-for(let i=0;i<10;i++)$('eqDemo').append(document.createElement('i'))
-switcher('presets',i=>curves[i].forEach((v,j)=>$('eqDemo').children[j].style.setProperty('--val',50+v*4+'%')))
+const frequencies=['31','62','125','250','500','1000','2000','4000','8000','16000']
+let toneName='Голос'
+for(const hz of frequencies){
+ const input=document.createElement('input')
+ input.type='range';input.min=-12;input.max=12
+ input.setAttribute('aria-label',hz+' Гц')
+ input.oninput=()=>{
+   input.title=hz+' Гц · '+input.value+' дБ'
+   toneName=english?'My sound':'Мой звук'
+   for(const b of $('presets').children)b.setAttribute('aria-pressed','false')
+ }
+ $('eqDemo').append(input)
+}
+switcher('presets',(i,label)=>{
+ toneName=label
+ curves[i].forEach((v,j)=>{
+   const input=$('eqDemo').children[j]
+   input.value=v;input.title=frequencies[j]+' Гц · '+v+' дБ'
+ })
+})
+$('saveTone').onclick=()=>{
+ const tone=currentTone()
+ const a=document.createElement('a')
+ a.download='Pulse-preset.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Pulse preset',schema:1,name:toneName,tone})],{type:'application/json'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+$('presets').lastElementChild.click()
 for(let i=0;i<52;i++){
  const bar=document.createElement('i')
  const strength=(.35+.65*Math.abs(Math.sin(i*7.53)))*[22,98,31,76][Math.floor(i/13)]
@@ -405,24 +438,39 @@ for(let i=0;i<52;i++){
  bar.style.setProperty('--n',22+strength*.32+Math.sin(i*4)*14+'%')
  $('levels').append(bar)
 }
-$('levels').classList.add('on')
+switcher('kinds',i=>{
+ Array.from($('levels').children).forEach((bar,k)=>{
+   const level=parseFloat(bar.style.getPropertyValue('--l'))
+   bar.style.setProperty('--n',([22,15,33][i]+level*[.32,.58,.22][i]+Math.sin(k*4)*11)+'%')
+ })
+})
 $('normalize').onclick=()=>$('normalize').setAttribute('aria-pressed',$('levels').classList.toggle('on'))
-$('solo').onclick=()=>{
- const active=$('music').classList.toggle('muted')
- $('music').lastElementChild.textContent=active?'Выкл.':'35%'
- $('solo').setAttribute('aria-pressed',active)
- $('solo').textContent=active?'Вернуть':'Соло'
+STUDIO_JS
+const setupDialog=$('soundSetup')
+let guide
+function launchGuide(){
+ if(!guide)guide=createWizard($('wizard'),english,()=>setupDialog.close())
+ if(!setupDialog.open){
+   if(playing)pauseStudio()
+   setupDialog.showModal()
+ }
 }
+setupDialog.addEventListener('close',()=>{
+ guide?.stop()
+ if(location.hash==='#setup')history.replaceState(null,'',location.pathname+location.search+'#home')
+})
+$('startSetup').onclick=launchGuide
 function route(){
+ if(location.hash==='#setup'){$('home').hidden=false;launchGuide()}
+ else if(setupDialog.open)setupDialog.close()
  const update=location.hash==='#update'||(!location.hash&&location.protocol==='file:'&&location.pathname.includes('Pulse-Update'))
  $('updater').hidden=!update;$('home').hidden=update
  $('overview').toggleAttribute('aria-current',!update)
  $('update').toggleAttribute('aria-current',update)
- document.title=update?'Обновиться до 2.0 · Pulse':'Pulse — звук каждой вкладки в Chrome'
  if(update||!location.hash||location.hash==='#home')window.scrollTo(0,0)
  else if(['#features','#install','#finish'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()
  $('navLink').href=update?'#home':'#update'
- $('navLink').textContent=update?'← К скачиванию':'Обновление и восстановление'
+ $('navLink').textContent=localize(update?'← К скачиванию':'Обновление и восстановление')
 }
 $('top').onclick=()=>location.hash='home'
 $('update').onclick=()=>location.hash='update'

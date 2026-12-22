@@ -1,10 +1,12 @@
 Object.assign(moreEN,{'Компактный режим':'Compact mode','Игровой режим':'Game mode','Мягкая':'Gentle','Средняя':'Medium','Сильная':'Strong','Управление':'Controls','Умная шкала':'Smart slider','Плавное выключение':'Mute fade','В игре оставить':'Game volume','Игровой режим приглушает эту вкладку. Указан процент от выбранной громкости.':'Game mode lowers this tab to a fraction of its selected volume.','Перезапустить Pulse':'Reload Pulse'})
-const pivot=()=>prefs.smart?Math.max(.5,100/prefs.max):100/prefs.max
-const position=v=>Math.round(1000*(v<=100?v*pivot()/100:pivot()+(v-100)*(1-pivot())/(prefs.max-100)))
-const fromPosition=x=>Math.round(x<=1000*pivot()?x/(10*pivot()):100+(x/1000-pivot())*(prefs.max-100)/(1-pivot()))
+const maxHere=()=>Math.min(prefs.max,siteView.cap||300)
+const pivot=()=>prefs.smart?Math.max(.5,100/maxHere()):100/maxHere()
+const position=v=>Math.round(1000*(v<=100?v*pivot()/100:pivot()+(v-100)*(1-pivot())/(maxHere()-100)))
+const fromPosition=x=>Math.round(maxHere()===100?x/10:x<=1000*pivot()?x/(10*pivot()):100+(x/1000-pivot())*(maxHere()-100)/(1-pivot()))
 function marks(){
- if(prefs.max===300&&prefs.smart)return [0,50,100,200,300]
- return [0,50,100,150,200,250,300].filter(n=>n<=prefs.max)
+ if(maxHere()===100)return [0,25,50,75,100]
+ if(maxHere()===300&&prefs.smart)return [0,50,100,200,300]
+ return [0,50,100,150,200,250,300].filter(n=>n<=maxHere())
 }
 function render13(){
  $('#vol').setAttribute('aria-valuetext',s.vol+'%')
@@ -19,10 +21,14 @@ function monitor(){
  clearTimeout(monitorJob)
  const el=$('#peak')
  if(!connected||document.hidden||$('main').hidden){
-   el.hidden=true;held=0;return
+   el.hidden=true;$('#busInfo').hidden=true;held=0;return
  }
  monitorJob=setTimeout(async()=>{
-   const peak=await chrome.runtime.sendMessage({to:'audio',op:'peak',id:tab.id}).catch(()=>null)
+   const stats=await chrome.runtime.sendMessage({to:'audio',op:'stats',id:tab.id}).catch(()=>null)
+   const peak=stats?.peak||0
+   $('#correction').textContent=s.stable&&!s.bypass?((stats?.db>0?'+':'')+(stats?.db||0)+' dB'):'—'
+   $('#busInfo').hidden=!(stats?.master<100)
+   $('#busInfo').textContent=tr('Микшер ','Mixer ')+(stats?.master??100)+'%'
    if(peak>=1)held=Date.now()+1100
    const hot=held>Date.now()
    el.hidden=!hot&&!(peak>=.9)
@@ -30,7 +36,7 @@ function monitor(){
    el.classList.toggle('hot',hot)
    el.title=tr('Пик на выходе. Уменьши громкость или усиление эквалайзера.','High output peak. Reduce volume or EQ gain.')
    monitor()
- },prefs.eco?350:90)
+ },prefs.eco?500:150)
 }
 function setup13(){
  $('#openChrome').onclick=()=>chrome.tabs.create({url:'chrome://extensions/'}).catch(()=>warn(Error('Открой chrome://extensions вручную')))

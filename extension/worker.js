@@ -1,4 +1,15 @@
-importScripts('common.js','mixer.js')
+importScripts('common.js','mixer.js','personal.js')
+// An unpacked reload can fire onInstalled even when the version did not change.
+chrome.runtime.onInstalled?.addListener(async info=>{
+ const to=chrome.runtime.getManifest().version
+ if(info.reason!=='update'||!info.previousVersion||info.previousVersion===to)return
+ const data=await chrome.storage.local.get(['prefs','profiles','library','personal','upgrade30'])
+ if(data.upgrade30?.to===to)return
+ const snapshot={app:'Pulse',schema:1,prefs:{...defaults,...data.prefs},profiles:data.profiles||{},library:data.library||{},personal:{...personalDefaults,...data.personal}}
+ try{
+   await chrome.storage.local.set({backupWarning:false,upgrade30:{from:info.previousVersion,to,snapshot}})
+ }catch{await chrome.storage.local.set({backupWarning:true}).catch(()=>{})}
+})
 const exists=async()=> (await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT']})).length>0
 async function audio(op,id,data={}) {
  const result=await chrome.runtime.sendMessage({to:'audio',op,id,...data})
@@ -11,7 +22,10 @@ async function badge(id,s,p) {
  await chrome.action.setBadgeText({tabId:id,text}).catch(()=>{})
 }
 async function run({op,id,patch}) {
- const p={...defaults,...(await chrome.storage.local.get('prefs')).prefs}
+ if(op==='list')return states()
+ const data=await chrome.storage.local.get(['prefs','personal'])
+ const p={...defaults,...data.prefs}
+ const maxFor=site=>Math.min(p.max,data.personal?.sites?.[site]?.cap||300)
  if(op==='ended'||op==='stop'){
    if(op==='stop'&&await exists())await audio('stop',id)
    const remaining=await states()
@@ -20,16 +34,25 @@ async function run({op,id,patch}) {
    return true
  }
  const all=await states()
- if(op==='list')return all
  if(op==='expired'){await badge(id,all[id]);return true}
  if(op.startsWith('mix'))return mixer(op,id,patch,all)
  if(op==='remoteVolume'){
    const current=all[id]
    if(!current)throw Error('Открой Pulse на этой вкладке.')
-   current.vol=Math.max(1,clamp(patch.vol,p.max))
+   current.vol=Math.max(1,clamp(patch.vol,maxFor(current.site)))
    await audio('set',id,{state:current})
    await badge(id,current)
    return current
+ }
+ if(op==='limits'){
+   for(const [key,current] of Object.entries(all)){
+     if(current.vol<=maxFor(current.site)&&current.limit===p.limit&&current.duck===p.duck&&current.fade===p.fade)continue
+     current.limit=p.limit;current.duck=p.duck;current.fade=p.fade
+     current.vol=Math.min(current.vol,maxFor(current.site))
+     await audio('set',+key,{state:current})
+     await badge(+key,current)
+   }
+   return true
  }
  if(op==='prefs'){
    const changed=p.limit!==patch.limit||p.max!==patch.max||p.duck!==patch.duck||p.fade!==patch.fade
@@ -38,7 +61,7 @@ async function run({op,id,patch}) {
    if(!changed)return true
    for(const [num,s] of Object.entries(all)){
      s.limit=p.limit;s.fade=p.fade;s.duck=p.duck
-     s.vol=clamp(s.vol,p.max)
+     s.vol=clamp(s.vol,maxFor(s.site))
      await audio('set',+num,{state:s})
      await badge(+num,s,p)
    }
@@ -48,16 +71,22 @@ async function run({op,id,patch}) {
  const site=host(tab.url)
  const s=all[id]||initial()
  const mixerMuted=!!s.mixerMuted
- Object.assign(s,patch,{mixerMuted,limit:p.limit,site,fade:p.fade,duck:p.duck})
- s.vol=clamp(s.vol,p.max)
+ Object.assign(s,patch,{privateMode:!!tab.incognito,mixerMuted,limit:p.limit,site,fade:p.fade,duck:p.duck})
+ s.vol=clamp(s.vol,maxFor(s.site))
  let token
  if(!all[id]){
    if(!/^https?:|^file:/.test(tab.url))throw Error('Открой обычную вкладку с аудио.')
    if(!await exists())await chrome.offscreen.createDocument({url:'audio.html',reasons:['USER_MEDIA'],justification:'Локальная обработка звука вкладки через Web Audio'})
    try {token=await chrome.tabCapture.getMediaStreamId({targetTabId:id})}
-   catch {throw Error('Открой Pulse на нужной вкладке. Chrome может запрещать захват этой страницы.')}
+   catch {
+     if(!Object.keys(all).length&&await exists())await chrome.offscreen.closeDocument()
+     throw Error('Открой Pulse на нужной вкладке. Chrome может запрещать захват этой страницы.')}
  }
- await audio('set',id,{state:s,token})
+ try{await audio('set',id,{state:s,token})}
+ catch(e){
+   if(token&&!Object.keys(all).length&&await exists())await chrome.offscreen.closeDocument()
+   throw e
+ }
  await badge(id,s,p)
  return s
 }
@@ -79,6 +108,9 @@ chrome.runtime.onMessage.addListener((m,sender,reply)=>{
    if(!['list','mixStatus','remoteVolume'].includes(m.op)||m.op==='remoteVolume'&&!sender.url.endsWith('/desk.html'))chrome.runtime.sendMessage({to:'desk',op:'refresh'}).catch(()=>{})
  },e=>reply({error:e.message}))
  return true
+})
+chrome.storage.onChanged.addListener((changes,area)=>{
+ if(area==='local'&&(changes.personal||changes.prefs))send({op:'limits'}).then(()=>chrome.runtime.sendMessage({to:'desk',op:'refresh'})).catch(()=>{})
 })
 chrome.tabs.onRemoved.addListener(id=>{
  send({op:'stop',id})

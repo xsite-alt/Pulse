@@ -1,4 +1,13 @@
 const channels = new Map()
+const masters=[100,100]
+function peakOf(ch){
+ let peak=0
+ for(const m of ch.meters){
+   m.getFloatTimeDomainData(ch.samples)
+   for(let i=0;i<ch.samples.length;i++)peak=Math.max(peak,Math.abs(ch.samples[i]))
+ }
+ return peak
+}
 // Smooth the top of the output range after EQ, gain and compression.
 const ceiling=Float32Array.from({length:4097},(_,i)=>{
  const x=i/2048-1
@@ -8,12 +17,14 @@ function release(id) {
   const ch = channels.get(id)
   if (!ch) return
   channels.delete(id)
+  if(![...channels.values()].some(x=>x.group===ch.group))masters[ch.group]=100
+  ch.level?.port.postMessage("stop")
   clearTimeout(ch.sleepJob)
   ch.stream.getTracks().forEach(t => t.stop())
   ch.ctx.close()
   chrome.runtime.sendMessage({to:'worker', op:'ended',id}).catch(()=>{})
 }
-async function open(id, token) {
+async function open(id, token, group) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio:{mandatory:{chromeMediaSource:'tab',chromeMediaSourceId:token}},video:false
   })
@@ -21,7 +32,8 @@ async function open(id, token) {
   try {
     ctx = new AudioContext({latencyHint:'interactive'})
     const source = ctx.createMediaStreamSource(stream)
-    let tail = source
+    const rack=createPulseRack(ctx,source)
+    let tail = rack.output
     const bands = [31,62,125,250,500,1000,2000,4000,8000,16000].map((hz,i)=>{
       const f=ctx.createBiquadFilter()
       f.type=i===0?'lowshelf':i===9?'highshelf':'peaking'
@@ -54,13 +66,15 @@ async function open(id, token) {
     comp.release.value=.18
     const meter=ctx.createAnalyser()
     meter.fftSize=128
-    meter.connect(ctx.destination)
+    const bus=ctx.createGain()
+    bus.gain.value=masters[group]/100
+    meter.connect(bus).connect(ctx.destination)
     const probe=ctx.createChannelSplitter(2)
     const meters=[ctx.createAnalyser(),ctx.createAnalyser()]
     meter.connect(probe)
-    meters.forEach((m,i)=>{m.fftSize=4096;probe.connect(m,i)})
+    meters.forEach((m,i)=>{m.fftSize=2048;probe.connect(m,i)})
     await ctx.resume()
-    const ch={id,fold,sleep,wet,dry,guard,meters,samples:new Float32Array(4096),stream,ctx,bands,gain,comp,meter,tail,split,left,right}
+    const ch={rack,group,bus,id,fold,sleep,wet,dry,guard,meters,samples:new Float32Array(2048),stream,ctx,bands,gain,comp,meter,tail,split,left,right}
     channels.set(id,ch)
     stream.getAudioTracks()[0].onended=()=>{if(channels.get(id)===ch)release(id)}
     return ch
@@ -79,16 +93,21 @@ async function update(ch,s) {
       }
       ch.level=new AudioWorkletNode(ch.ctx,'pulse-level',{outputChannelCount:[2]})
       ch.tail.disconnect()
+      ch.level.port.onmessage=e=>{ch.db=e.data}
       ch.tail.connect(ch.level).connect(ch.fold)
     }else{
       ch.tail.disconnect()
+      ch.level.port.onmessage=null
+      ch.db=0
       ch.level.disconnect()
       ch.level.port.postMessage("stop")
       ch.level=null
       ch.tail.connect(ch.fold)
     }
   }
-  if(ch.level&&(s.strength!==ch.state?.strength||!ch.state?.stable))ch.level.port.postMessage(s.strength||2)
+  if(ch.level&&(!ch.state?.stable||['strength','kind','speed'].some(k=>s[k]!==ch.state[k]))){
+    ch.level.port.postMessage({strength:s.strength||2,kind:s.kind,speed:s.speed})
+  }
   const {ctx,bands,gain,comp,meter}=ch
   const time=ctx.currentTime
   ch.fold.channelCount=s.mono?1:2
@@ -123,10 +142,16 @@ async function update(ch,s) {
   const pan=(s.balance||0)/100
   ch.left.gain.setTargetAtTime(1-Math.max(0,pan),time,.012)
   ch.right.gain.setTargetAtTime(1+Math.min(0,pan),time,.012)
-  bands.forEach((f,i)=>f.gain.setTargetAtTime(s.eq[i],time,.015))
-  const night=s.mode==='night'&&!s.bypass
-  const limit=night||s.limit==='on'||(s.limit==='boost'&&s.vol>100)
-  const guarded=limit||(s.limit!=='off'&&(s.stable||s.eq.some(v=>v>0)))
+  const amount=(s.amount??100)/100
+  bands.forEach((f,i)=>{
+    if(!ch.state||ch.state.eq[i]!==s.eq[i]||ch.state.amount!==s.amount)
+      f.gain.setTargetAtTime(s.eq[i]*amount,time,.018)
+  })
+  const fx=s.fx||[0,0,0,0,0]
+  ch.rack.apply(fx)
+  const night=s.bypass?0:(fx[4]||(s.mode==='night'?100:0))
+  const limit=!!night||s.limit==='on'||(s.limit==='boost'&&s.vol>100)
+  const guarded=limit||(s.limit!=='off'&&(fx.some(Boolean)||s.stable||(amount>0&&s.eq.some(v=>v>0))))
   if(ch.limited!==limit||ch.guarded!==guarded) {
     gain.disconnect()
     comp.disconnect()
@@ -138,8 +163,11 @@ async function update(ch,s) {
     ch.guarded=guarded
     ch.limited=limit
   }
-  comp.threshold.value=night?-27:-4
-  comp.ratio.value=night?6:20
+  if(ch.night!==night){
+    const params=night?nightParameters(night):{threshold:-4,ratio:20,knee:3,attack:.003,release:.18}
+    for(const [key,val] of Object.entries(params))comp[key].setTargetAtTime(val,time,.015)
+    ch.night=night
+  }
   const value=s.mute||s.mixerMuted?0:s.vol/100*(s.game?(s.duck??35)/100:1)
   const before=ch.state
   if(!before||value!==ch.target){
@@ -151,7 +179,20 @@ async function update(ch,s) {
   }
   ch.state=s
 }
-async function handle({op,id,token,state}) {
+async function handle({op,id,token,state,value,privateMode}) {
+  if(op==='master'){
+    const group=Number(!!privateMode)
+    if(Number.isFinite(value)&&[...channels.values()].some(ch=>ch.group===group)){
+      masters[group]=Math.min(100,Math.max(0,Math.round(value)))
+      for(const ch of channels.values())if(ch.group===group)ch.bus.gain.setTargetAtTime(masters[group]/100,ch.ctx.currentTime,.018)
+    }
+    return {master:masters[group]}
+  }
+  if(op==='meters')return Object.fromEntries([...channels].map(([k,ch])=>[k,ch.target?peakOf(ch):0]))
+  if(op==='stats'){
+    const ch=channels.get(id),master=masters[ch?.group||0]
+    return {peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,master}
+  }
   if(op==='all') return Object.fromEntries([...channels].map(([k,v])=>[k,v.state]))
   if(op==='stop') {release(id);return true}
   if(op==='activity'){
@@ -169,23 +210,14 @@ async function handle({op,id,token,state}) {
     }
     return playing
   }
-  if(op==='peak'){
-    const ch=channels.get(id)
-    if(!ch)return null
-    let peak=0
-    for(const m of ch.meters){
-      m.getFloatTimeDomainData(ch.samples)
-      for(const v of ch.samples)peak=Math.max(peak,Math.abs(v))
-    }
-    return peak
-  }
+  if(op==='peak')return channels.has(id)?peakOf(channels.get(id))*masters[channels.get(id).group]/100:null
   if(op==='levels'){
     const data=new Uint8Array(64)
     channels.get(id)?.meter.getByteFrequencyData(data)
     return [...data]
   }
   let ch=channels.get(id)
-  if(!ch && token) ch=await open(id,token)
+  if(!ch && token) ch=await open(id,token,Number(!!state.privateMode))
   if(!ch) throw Error('Канал закрыт. Открой расширение заново.')
   try{await update(ch,state)}catch(e){if(!ch.state)release(id);throw e}
   return true

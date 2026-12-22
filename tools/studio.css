@@ -1,0 +1,61 @@
+#player{position:sticky;top:8px;z-index:5;margin:26px 0 16px;padding:17px 22px;border:1px solid var(--border);border-radius:24px;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(22px);box-shadow:0 10px 36px #0002}
+.controls,#skins,.gain,#stems label,#rack label{display:flex;align-items:center;gap:14px}
+.controls button,#skins button,#stems button,#flatFx{font-size:14px;border-radius:24px}
+#play,#skins [aria-pressed=true],#compare[aria-pressed=true],#solo[aria-pressed=true]{background:var(--blue);color:var(--button)}
+#meter{width:180px;min-width:0;height:35px;flex:1}
+#track{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:25%;font-weight:600}
+.gain{font-size:13px;color:var(--dim);margin-top:13px}
+#player input,#features input{accent-color:var(--blue);min-width:0}
+.gain input,#rack input,#stems input{flex:1}
+#rack,#stems{width:100%;margin:8px 0}
+#rack label,#stems label{min-height:41px;font-size:14px}
+#rack span,#stems span{min-width:120px}
+#rack b,.gain b{min-width:42px;color:var(--blue);font-variant-numeric:tabular-nums}
+#stems{margin-top:auto;padding-top:25px}
+#stems button,#flatFx{margin:13px auto 0;display:block}
+#features .tile small{margin:14px auto 0;text-align:center}
+#stylePreview{text-align:center;padding:50px 0 35px}
+#skins{flex-wrap:wrap;justify-content:center;margin:22px auto}
+#previewLink{font-size:14px}
+#history{max-width:720px;margin:auto}
+#history details{font-size:15px;margin:0;border-bottom:1px solid var(--border);padding:14px 0}
+#detect{font-size:13px;margin-top:10px}
+#detected{margin-top:6px}
+#lang{font-size:12px;padding:8px}
+#demo[data-skin]{background:linear-gradient(135deg,var(--wash),var(--panel));color:var(--ink)}
+#demo[data-skin] button,#demo[data-skin] small,#demo[data-skin] .row>span{color:var(--dim)}
+#demo[data-skin] #sources button[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+#demo[data-skin] #sources{background:var(--bg)}
+#features .tile{scroll-margin-top:150px}
+@media(max-width:860px){#player{padding:13px}.controls{flex-wrap:wrap;gap:7px}.controls button,#skins button{font-size:12px;padding:10px 12px}#meter{display:none}#track{max-width:30%;margin-right:auto}#rack span{min-width:94px}#rack label{font-size:13px;gap:6px}.actions{gap:10px}.gain{margin-top:7px}}
+@media(max-width:570px){#track{order:6;max-width:100%;width:100%;font-size:12px}#rack span{min-width:100px}#player{top:0;border-radius:16px;padding:10px}#player .controls button{padding:8px 10px}.gain{font-size:11px;gap:5px}#skins{gap:6px}#features>p{font-size:14px}#stems label{gap:4px}.actions{gap:8px}#player .controls{gap:5px}}
+@media(max-height:510px){#player{position:static}}
+
+.more{margin-top:18px}
+#quick{display:flex;align-items:center;justify-content:center;gap:11px;margin:15px 0 0}
+#demo #quick button{font:0/0 sans-serif;border:2px solid transparent;width:18px;height:18px;outline-offset:3px;background:#8abfff}
+#demo #quick button:nth-child(2){background:#70727a}
+#demo #quick button:nth-child(3){background:#ecf5f8}
+#demo #quick button:nth-child(4){background:#ceabff}
+#demo #quick button:last-child{background:#030303;border-color:#49615b}
+#demo #quick button[aria-pressed=true]{outline:1px solid var(--blue)}
+#stems span{min-width:100px}
+#stems input{width:100px}
+@supports (animation-timeline:scroll()){
+ @media(prefers-reduced-motion:no-preference){
+   #ribbon{animation:slideRibbon linear both;animation-timeline:scroll(root);animation-range:0px 700px}
+   @keyframes slideRibbon{to{transform:translateY(115px) scaleY(1.35)}}
+ }
+}
+
+#backupZip{display:inline-block;margin:14px 0 6px;font-weight:600}
+#splash .introButtons{flex-wrap:wrap;gap:12px}
+#splash .introButtons #download,#startSetup{padding:14px 17px;font-size:15px;border-radius:16px}
+#startSetup{border:1px solid var(--blue);background:var(--tint);color:var(--blue)}
+#splash .introButtons>a:last-child{font-size:13px}
+body:has(#soundSetup[open]){overflow:hidden}
+@media(max-width:760px){
+ #startSetup{width:100%;font-size:17px;background:var(--blue);color:var(--button)}
+ #splash .introButtons #download{background:var(--panel);color:var(--blue);font-size:13px;gap:4px;padding:10px 12px}
+ #splash .introButtons{gap:9px}
+}

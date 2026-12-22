@@ -8,3 +8,9 @@ if(openButton&&window.top===window){
    if(!ok)openButton.textContent='Открой chrome://extensions вручную'
  })
 }
+const check=document.getElementById('detect')
+if(check&&window.top===window){
+ check.addEventListener('click',e=>{
+   if(e.isTrusted)check.dataset.version=chrome.runtime.getManifest().version
+ })
+}

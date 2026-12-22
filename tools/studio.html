@@ -1,0 +1,29 @@
+<div id="features">
+<div class="kicker">Pulse Studio · 2.8</div><h2>Послушай разницу.</h2>
+<p>Запусти трек или открой свою запись. Файл останется на устройстве. Меняй звук и сравнивай с оригиналом кнопкой A/B.</p>
+<div id="player">
+<div class="controls"><button id="play">▶ Слушать</button><span id="track">Pulse · Night Drive</span>
+<canvas id="meter" width="400" height="72" aria-hidden="true"></canvas>
+<button id="compare" aria-pressed="false">A/B · Pulse</button><button id="loadFile">Свой трек</button><input id="local" type="file" accept="audio/*" hidden>
+<button id="return" hidden>Демо</button></div>
+<label class="gain">Громкость демо<input type="range" id="demoGain" min="0" max="100" value="26"><b id="gainLabel">26%</b></label>
+<small id="audioNote" role="status"></small>
+</div>
+<div class="tiles">
+<div class="tile"><h3>Эффекты</h3><div id="rack"></div><button id="flatFx">Сбросить эффекты</button></div>
+<div class="tile"><h3>Эквалайзер</h3><div id="eqDemo"></div><div id="presets"><button>Голос</button><button>Бас</button><button>Музыка</button><button>Ровно</button></div><button id="saveTone">Скачать пресет ↓</button><small>В Pulse открой «Эквалайзер → Пресеты → Импорт».</small></div>
+<div class="tile"><h3>Стабилизация</h3><p>Громкость демотрека меняется каждые несколько секунд. Включи стабилизацию, чтобы сгладить перепады.</p>
+<div id="levels" aria-hidden="true"></div><div id="kinds"><button>Универсальный</button><button>Музыка</button><button>Речь</button></div><button id="normalize" aria-pressed="false">Стабилизация</button></div>
+<div class="tile"><h3>Микшер демотрека</h3><p>Настрой мелодию и ритм отдельно. В расширении так же можно управлять подключёнными вкладками.</p>
+<div id="stems"><label><span id="stemTitle">Общий уровень</span><input type="range" min="0" max="100" id="demoBus" value="100"></label><label><span>Мелодия</span><input id="melody" type="range" min="0" max="100" value="85"></label><label><span>Ритм</span><input id="beat" type="range" min="0" max="100" value="75"></label><button id="solo" aria-pressed="false">Соло мелодии</button></div></div>
+</div>
+</div>
+<div class="tiles more"><div class="tile"><div class="symbol">☾</div><h3>Видео перед сном</h3><p>Поставь таймер на 5–120 минут. Звук вкладки плавно затихнет за последние 10 секунд.</p></div><div class="tile"><div class="symbol">A/B</div><h3>Любимый альбом</h3><p>Сохрани отдельные профили для стримов и музыки на одном сайте. Быстро верни последний из них одним нажатием.</p></div></div>
+<div id="stylePreview"><h2>Выбери свою тему.</h2><p>Попробуй пять вариантов оформления на панели громкости вверху страницы.</p><div id="skins"><button>Midnight</button><button>Graphite</button><button>Arctic</button><button>Lavender</button><button>OLED</button></div>
+<a href="#splash" id="previewLink">Посмотреть панель ↑</a></div>
+<div id="history"><h2>История Pulse</h2>
+<details open><summary>3.0 · Мастер звука</summary><p>Выбери устройство и стиль, сравни три варианта звучания и сохрани свой код.</p></details>
+<details><summary>2.8 · Студия звука</summary><p>Пять эффектов, новые темы, демотрек и обмен пресетами между сайтом и расширением.</p></details>
+<details><summary>2.5 · Профили и микшер</summary><p>Общий уровень громкости, несколько профилей сайта и кривая эквалайзера.</p></details>
+<details><summary>2.0 · Отдельное окно</summary><p>Микшер открывается рядом с видео. В разделе «Звук» есть моно и таймер сна.</p></details>
+</div>

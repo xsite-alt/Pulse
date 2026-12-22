@@ -20,19 +20,20 @@ function icon(el,t){
  img.src=chrome.runtime.getURL('_favicon/')+'?pageUrl='+encodeURIComponent(t.url)+'&size=32'
 }
 const extraEQ={
+ acoustic:[1,1,0,-1,-1,1,2,2,1,1],soft:[1,1,0,0,0,0,-1,-2,-3,-3],detail:[-2,-1,-1,0,0,1,2,2,1,0],
  music:[2,2,1,0,-1,0,1,1,2,1],movie:[4,3,1,-1,-1,1,2,2,1,0],
  games:[-2,-2,-1,0,1,2,3,2,1,0],podcast:[-9,-6,-3,-1,0,1,2,0,-2,-3]
 }
 const moreEN={'Стабилизация':'Stabilize','Звук':'Sound','Баланс':'Balance','Центр':'Center','Сохранить':'Save','Применить':'Apply','Удалить':'Delete','Акцент':'Accent','Голубой':'Blue','Фиолетовый':'Violet','Мятный':'Mint','Серебристый':'Silver','Визуализация':'Visualizer','Волна':'Wave','Спектр':'Spectrum','Частицы':'Particles','Минимализм':'Minimal','Эко-режим':'Eco mode'}
-let library
+let library,renderPicker
 function soundPanel(){
  $('#stable').title=tr('Усиливает тихие фрагменты и приглушает громкие','Raises quiet passages and softens loud ones')
  $('#stable').onclick=()=>change({stable:!s.stable})
  $('#balance').oninput=e=>change({balance:+e.target.value})
  $('#center').onclick=()=>change({balance:0})
  $('#presetName').placeholder=tr('Название пресета','Preset name')
- Object.entries(extraEQ).forEach(([mode,eq],i)=>{
-   const b=button(tr(['Музыка','Кино','Игры','Подкаст'][i],['Music','Movies','Games','Podcast'][i]),()=>change({mode,eq}))
+ Object.entries(extraEQ).slice(3).forEach(([mode,eq],i)=>{
+   const b=button(tr(['Музыка','Кино','Игры','Подкаст'][i],['Music','Movies','Games','Podcast'][i]),()=>change({mode,eq,amount:100}))
    b.dataset.mode=mode
    $('#extra').append(b)
  })
@@ -46,13 +47,15 @@ function soundPanel(){
  }
  $('#storeEQ').onclick=async()=>{
    const name=$('#presetName').value.trim()
-   if(!name){$('#presetName').focus();return}
-   library[name]={mono:!!s.mono,strength:s.strength,eq:[...s.eq],balance:s.balance,stable:s.stable,mode:s.mode}
+   if(!goodName(name)){$('#presetName').focus();return}
+   library[name]=toneOf(s)
+   renderStars()
    await chrome.storage.local.set({library})
    $('#presetName').value=''
    render(name)
  }
- $('#applyEQ').onclick=()=>change(library[picker.value])
+ renderPicker=render
+ $('#applyEQ').onclick=()=>change(toneOf(library[picker.value]))
  $('#removeEQ').onclick=async()=>{
    personal.stars=personal.stars.filter(k=>k!=='@'+picker.value)
    delete library[picker.value]
