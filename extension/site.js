@@ -1,5 +1,5 @@
 // Enable the local Chrome page only after a real user click on our site.
-const openButton=document.getElementById('chromePage')
+for(const openButton of document.querySelectorAll('#chromePage,#quickOpen'))
 if(openButton&&window.top===window){
  openButton.hidden=false
  openButton.addEventListener('click',async e=>{

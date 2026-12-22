@@ -35,8 +35,10 @@ icon = (src / 'icon.png').read_bytes()
 (docs / 'assets/favicon.png').write_bytes(icon)
 data = {p.name:encode(p.read_bytes()) for p in files}
 page = template.replace('PAYLOAD', json.dumps(data, separators=(',',':')))
-(docs / 'index.html').write_text(page.replace('ZIP_URL','downloads/'+archive.name).replace('ICON_URL','assets/favicon.png'),encoding='utf8')
-offline = page.replace('ZIP_URL','data:application/zip;base64,'+encode(archive.read_bytes())).replace('ICON_URL','data:image/png;base64,'+encode(icon))
+(docs / 'index.html').write_text(page.replace('PRIVACY_URL','privacy.html').replace('ZIP_URL','downloads/'+archive.name).replace('ICON_URL','assets/favicon.png'),encoding='utf8')
+offline = page.replace('PRIVACY_URL','https://xsite-alt.github.io/Pulse/privacy.html').replace('ZIP_URL','data:application/zip;base64,'+encode(archive.read_bytes())).replace('ICON_URL','data:image/png;base64,'+encode(icon))
+for name in ['mode','load','get']:
+    offline=offline.replace('assets/'+name+'.png','data:image/png;base64,'+encode((docs/'assets'/(name+'.png')).read_bytes()))
 (out / f'Pulse-Update-{label}.html').write_text(offline,encoding='utf8')
 print('Built Pulse',version)
 

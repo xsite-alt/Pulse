@@ -96,3 +96,14 @@ body:has(.hero) input[type=range]:focus-visible{outline:0;box-shadow:0 0 0 2px v
 #siteSettings small{color:var(--dim);line-height:1.45;padding:6px}
 #siteSettings select{max-width:160px}
 #actual.reduced{color:var(--accent);font-weight:600}
+aside small{line-height:1.32}
+#styleSettings small{font-size:11.5px;padding:4px 8px}
+#styleSettings,#audioSettings{margin-block:6px}
+#styleSettings label,#audioSettings label{padding-block:4px}
+body:has(aside:not([hidden])){max-height:596px;overflow-y:auto;scrollbar-width:thin}
+aside label select{max-width:50%;min-width:0}
+@media(max-width:397px){
+ body:has(aside:not([hidden])){width:100vw;padding:9px}
+ aside .seg button,aside label{font-size:12px;padding-inline:3px}
+ aside footer button{padding-inline:3px}
+}

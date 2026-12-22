@@ -44,7 +44,7 @@ Settings → Language switches the UI. Chrome capture restrictions apply.
 Pulse 2.5 is free, ad-free software under GPL-3.0-only. See LICENSE.txt.
 
 2.8 • Открой «Эффекты» для настройки речи, баса, ширины стерео, высоких частот и ночного режима. Двойной щелчок сбрасывает ползунок. A/B позволяет сравнить обработку с оригиналом. Для ширины стерео отключи моно.
-В настройках оформления доступны Midnight, Graphite, Arctic, Lavender и OLED.
+Восемь тем — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver и Frost. Тёмное, светлое и системное оформление доступны отдельно. Акцент задаёт цвет кнопок и шкалы. Если шкала заканчивается на 200%, открой «Настройки → Управление → Максимум» и выбери 300%.
 Собери пресет на https://xsite-alt.github.io/Pulse/#features и перенеси его через «Эквалайзер → Пресеты → Импорт».
 Pulse 2.8 • Open Effects to adjust clarity, bass, stereo width, soft highs and night compression. Use A/B to compare. Import a Studio preset via Equalizer → Presets → Import.
 Pulse is free, open-source and ad-free. GPL-3.0-only. See LICENSE.txt.

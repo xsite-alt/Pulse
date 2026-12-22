@@ -196,7 +196,7 @@ main>header{position:sticky;z-index:10;top:10px;margin:14px auto 0;padding:9px 1
  #updater aside svg{margin:14px 0;height:104px}#updater #detect{margin-top:10px}
 }
 @media(max-width:760px){main>header{padding:8px 10px;row-gap:6px;top:5px;border-radius:25px}html{scroll-padding-top:125px}.actions{gap:12px}.switch a{padding:6px 10px}}
-</style>
+.steps img{display:block;max-width:100%;height:auto;margin:15px 0;border-radius:10px}.steps>div{min-width:0;overflow-wrap:anywhere}#install .keep{background:var(--tint);padding:16px;border-radius:14px;margin:24px 0;font-size:14px}#install details{padding:12px 0;border-top:1px solid var(--border);font-size:14px}#install summary{cursor:pointer;font-weight:600}</style>
 <main>
 <header><a href="#home" id="top"><img id="logo" alt="">Pulse</a>
 <div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 3.5</a></div>
@@ -220,11 +220,7 @@ STUDIO_HTML
 <dialog id="soundSetup"><div id="wizard"></div></dialog>
 <div id="finish"><img alt="" width="56" height="56"><h2>Понравилось? Скачивай Pulse.</h2><p>Открой первый ролик и настрой звук под себя.</p>
 <a class="primary" id="get" download="Pulse-3.5.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 3.5 →</a></div>
-<div id="install"><h2>Как установить Pulse</h2><div class="steps">
-<div><b>01　Распакуй архив</b><p>Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.</p></div>
-<div><b>02　Открой расширения</b><p>Вставь адрес в Chrome и включи режим разработчика.</p><button id="copy">Скопировать chrome://extensions</button></div>
-<div><b>03　Подключи Pulse</b><p>Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.</p></div>
-</div></div></section>
+<div id="install"><h2>Как установить Pulse</h2><div class="steps"><div><b>01　Скачай и распакуй</b><img loading="lazy" src="assets/get.png" alt="01　Скачай и распакуй"><p>Нажми «Скачать Pulse 3.5». Открой загрузки Chrome (Ctrl + J) и покажи ZIP в папке. В Windows нажми на архив правой кнопкой → «Извлечь все». Выбери постоянное место, например «Документы».</p></div><div><b>02　Открой расширения</b><img loading="lazy" src="assets/mode.png" alt="02　Открой расширения"><p>В Chrome нажми Ctrl + L, вставь chrome://extensions и нажми Enter. Справа вверху включи «Режим разработчика».</p><button id="quickOpen" hidden>Открыть расширения</button> <button id="copy">Скопировать адрес</button></div><div><b>03　Подключи Pulse</b><img loading="lazy" src="assets/load.png" alt="03　Подключи Pulse"><p>Слева вверху нажми «Загрузить распакованное расширение». Выбери папку Pulse, в которой виден manifest.json. Нажми на пазл рядом с адресной строкой и закрепи Pulse кнопкой с булавкой.</p></div></div><p class="keep">Не удаляй и не переноси папку Pulse. Без неё расширение перестанет работать. Если папка пропала, верни её или распакуй ZIP по прежнему пути. Нажми круглую стрелку на карточке Pulse в chrome://extensions. Если карточки нет, повтори шаг 3.</p><h2>Частые проблемы</h2><details><summary>Pulse не появился</summary><p>Проверь карточку на chrome://extensions. Если её нет, повтори шаг 3. В архиве всего проекта с GitHub нужна папка extension.</p></details><details><summary>Не видно значка</summary><p>Включи Pulse на карточке расширения. Нажми на пазл в Chrome и на булавку рядом с Pulse.</p></details><details><summary>Chrome предупреждает о режиме разработчика</summary><p>Так Chrome предупреждает о ручной установке. Проверь источник архива. Если установку запретил администратор, обратись к нему.</p></details><details><summary>После перезапуска сбросилась громкость</summary><p>Проверь профиль Chrome. В Pulse открой «Настройки → Сайт» и выбери «Последний %» или сохрани профиль кнопкой закладки и выбери «Профиль». Открой Pulse один раз в новой вкладке. Если пропали и темы, проверь, что не удалял расширение. Восстанови настройки из JSON, если сохранил копию. Правила сайтов создай заново.</p></details></div></section>
 <section id="updater" hidden>
 <aside><span>Обновление для Chrome</span><h1>Pulse 3.5</h1>
 <svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
@@ -236,11 +232,11 @@ STUDIO_HTML
 <a id="backupZip" hidden>↓ Скачать копию прежних файлов</a>
 <small id="backupHint" hidden>Профили хранятся в Chrome. До обновления их можно сохранить через «Экспорт JSON» в настройках Pulse.</small>
 <progress hidden></progress>
-<div class="buttons"><button id="chromePage" hidden>Открыть chrome://extensions ↗︎</button><button id="run"></button><button id="back" hidden>Другая папка</button></div>
+<div class="buttons"><button id="chromePage" hidden>Открыть расширения</button><button id="run"></button><button id="back" hidden>Другая папка</button></div>
 <small id="note"></small>
 <details><summary>Как найти папку Pulse?</summary><p>Открой <code>chrome://extensions</code>, включи режим разработчика и нажми «Подробнее» у Pulse. Сверь путь и выбери папку с файлом manifest.json. Если папку удалили, создай пустую по прежнему пути.</p></details>
 </article></section>
-<footer><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
+<footer><a href="PRIVACY_URL">Конфиденциальность</a><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
 <script>
 const bundle=PAYLOAD
 STUDIO_I18N

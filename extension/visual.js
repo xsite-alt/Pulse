@@ -1,11 +1,13 @@
 let frame=0,stamp=0,colors
 function wave(){
+ // При поиске активной вкладки видимость панели уже может измениться.
+ if(!prefs||!personal||!siteView)return
  cancelAnimationFrame(frame)
  const version=++stamp
  const c=$('canvas'),g=c.getContext('2d'),kind=prefs.visual
  const hero=$('.hero')
  hero.style.removeProperty('--glow')
- c.hidden=kind==='off'||personal.hidden.includes('wave')
+ c.hidden=kind==='off'||personal.hidden?.includes('wave')
  if(prefs.compact||c.hidden||document.hidden||$('main').hidden)return
  const motion=!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  const color=getComputedStyle(hero).getPropertyValue('--accent').trim()
@@ -58,4 +60,3 @@ function wave(){
  }
  paint(0)
 }
-document.addEventListener('visibilitychange',()=>{if(prefs)wave()})
