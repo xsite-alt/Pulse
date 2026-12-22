@@ -17,6 +17,8 @@ await p.addInitScript(()=>{
  }
 
  window.chrome={storage:{local:storage(localStorage),session:storage(sessionStorage),onChanged:ev},runtime:{onMessage:ev,id:'pulse',sendMessage:async m=>{
+ if(m.op==='sceneVolume'){states[m.id].vol=m.patch.vol;return states[m.id]}
+ if(m.op==='master')return {master:100}
  if(m.op==='activity')return Object.fromEntries(openTabs.map(t=>[t.id,true]))
  if(m.op==='list')return states
  if(m.op==='meters')return signal
@@ -30,6 +32,26 @@ await p.addInitScript({content:require('fs').readFileSync(__dirname+'/../extensi
 await p.goto('file://'+require('path').resolve(__dirname,'../extension')+'/desk.html')
 await p.waitForSelector('.track')
 assert.equal(await p.locator('.track').count(),12)
+await p.fill('#filter','Spotify')
+await p.waitForTimeout(320)
+assert.equal(await p.locator('.track').count(),1)
+await p.fill('#filter','')
+await p.waitForTimeout(320)
+await p.click('#scenes')
+await p.fill('#sceneName','Вечер')
+await p.click('#doScene')
+await p.evaluate(()=>{states[1].vol=11;openTabs[11].url=openTabs[10].url;refresh()})
+await p.waitForTimeout(350)
+await p.click('#scenes')
+assert.equal(await p.locator('#preview .row').count(),10)
+await p.click('#doScene')
+await p.waitForTimeout(300)
+assert.equal(await p.evaluate(()=>states[1].vol),40)
+await p.click('#revert')
+await p.waitForTimeout(300)
+assert.equal(await p.evaluate(()=>states[1].vol),11)
+await p.evaluate(()=>{states[1].vol=40;openTabs[11].url='https://tab12.test/';refresh()})
+await p.waitForTimeout(300)
 await p.locator('.track input').last().press('ArrowRight')
 await p.waitForTimeout(350)
 assert.equal(await p.evaluate(()=>states[12].vol),121)

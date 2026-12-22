@@ -40,6 +40,15 @@ async function run({op,id,patch}) {
  const all=await states()
  if(op==='expired'){await badge(id,all[id]);return true}
  if(op.startsWith('mix'))return mixer(op,id,patch,all)
+ if(op==='sceneVolume'){
+   const current=all[id],t=await chrome.tabs.get(id)
+   // За время предпросмотра пользователь мог сменить сайт или громкость.
+   if(!current||t.incognito||current.privateMode||current.site!==patch.site||host(t.url)!==patch.site||current.vol!==patch.from||!Number.isFinite(patch.vol))throw Error('Источник изменился')
+   current.vol=Math.max(1,clamp(patch.vol,maxFor(current.site)))
+   await audio('set',id,{state:current})
+   await badge(id,current)
+   return current
+ }
  if(op==='remoteVolume'){
    const current=all[id]
    if(!current)throw Error('Открой Pulse на этой вкладке.')

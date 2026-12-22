@@ -1,5 +1,5 @@
 const channels = new Map()
-const masters=[100,100]
+const masters=[100,100],beforeDim=[null,null]
 function peakOf(ch){
  let peak=0
  for(const m of ch.meters){
@@ -19,7 +19,7 @@ function release(id) {
   channels.delete(id)
   clearTimeout(ch.detach)
   scheduleFocus()
-  if(![...channels.values()].some(x=>x.group===ch.group))masters[ch.group]=100
+  if(![...channels.values()].some(x=>x.group===ch.group)){masters[ch.group]=100;beforeDim[ch.group]=null}
   ch.level?.port.postMessage("stop")
   clearTimeout(ch.sleepJob)
   ch.stream.getTracks().forEach(t => t.stop())
@@ -195,13 +195,19 @@ async function update(ch,s) {
 async function handle({op,id,token,state,value,privateMode}) {
   if(op==='watches')return watches()
   if(op==='sources'){external=value;if(watches())sampleFocus();return true}
-  if(op==='master'){
+  if(op==='master'||op==='dim'){
     const group=Number(!!privateMode)
+    if(op==='dim'){
+      if(![...channels.values()].some(ch=>ch.group===group))return {master:100,dimmed:false}
+      const previous=beforeDim[group]
+      beforeDim[group]=previous===null?masters[group]:null
+      value=previous??Math.round(masters[group]/5)
+    }else if(Number.isFinite(value))beforeDim[group]=null
     if(Number.isFinite(value)&&[...channels.values()].some(ch=>ch.group===group)){
       masters[group]=Math.min(100,Math.max(0,Math.round(value)))
       for(const ch of channels.values())if(ch.group===group)ch.bus.gain.setTargetAtTime(masters[group]/100,ch.ctx.currentTime,.018)
     }
-    return {master:masters[group]}
+    return {master:masters[group],dimmed:beforeDim[group]!==null}
   }
   if(op==='meters')return Object.fromEntries([...channels].map(([k,ch])=>[k,ch.target?peakOf(ch):0]))
   if(op==='stats'){

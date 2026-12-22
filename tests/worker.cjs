@@ -4,7 +4,7 @@ const channel={},personal={sites:{'example.org':{cap:100,step:0,panel:'mix'}}}
 let installed,store={}
 let opened=false,denied=false
 const chrome={
- runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"3.5.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
+ runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"4.0.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
    if(m.op==='all')return structuredClone(channel)
    if(m.op==='set')channel[m.id]=structuredClone(m.state)
    if(m.op==='stop')delete channel[m.id]
@@ -44,6 +44,13 @@ const run=(op,patch={})=>context.send({op,id:1,patch})
  await context.rememberVolume({privateMode:true,site:'example.org',vol:14})
  assert.equal(store[key].volume,200)
  await assert.rejects(run('set',{site:'other.org',vol:42}))
+ await assert.rejects(run('sceneVolume',{site:'other.org',from:200,vol:15}))
+ await assert.rejects(run('sceneVolume',{site:'example.org',from:199,vol:15}))
+ await run('sceneVolume',{site:'example.org',from:200,vol:15})
+ assert.equal(channel[1].vol,15)
+ assert.equal(store[key].volume,200)
+ await run('sceneVolume',{site:'example.org',from:15,vol:280})
+ assert.equal(channel[1].vol,200)
  personal.sites['example.org'].cap=150
  await run('limits');assert.equal(channel[1].vol,150)
  await run('stop');assert.equal(opened,false)

@@ -39,3 +39,23 @@ summary{cursor:pointer;padding:8px 0 12px}
 .compact .master{padding:6px 12px}
 .compact #master{margin:7px 0}
 @media(max-width:390px){.mark{display:none}.row{gap:5px}body{padding:0 8px}#title{display:none}}
+#bar40{margin:0 0 10px;gap:6px}
+#bar40 button,#sceneBox button,#dim[aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:600}
+#filter,#sceneName,#pickScene{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:13px}
+#filter{flex:1}
+#sceneMsg:not(:empty){font-size:12px;color:var(--accent);margin:0 4px 10px;overflow-wrap:anywhere}
+#sceneBox{width:min(380px,94vw);padding:18px;max-height:92vh;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#sceneBox::backdrop{background:#030811aa}
+#sceneTitle{font-size:18px;letter-spacing:-.4px}
+#closeScene{width:32px;font-size:18px}
+#sceneName,#pickScene{width:100%;margin-top:10px}
+#sceneBox small{display:block;margin:13px 0;color:var(--dim);line-height:1.45}
+#preview{background:var(--panel);border-radius:14px;max-height:31vh;overflow:auto}
+#preview .row{padding:10px 12px;font-size:13px}
+#preview b{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#preview output{color:var(--accent);font-variant-numeric:tabular-nums}
+#sceneBox #doScene{flex:1;background:var(--accent);color:var(--bg);padding:11px}
+#sceneBox #deleteScene{color:var(--dim);background:var(--panel)}
+#sceneError{color:var(--accent);margin-bottom:8px}
+#sceneBox button:disabled{opacity:.5}
+#global{font-size:13px}

@@ -27,6 +27,13 @@ await handle({op:'master',value:50})
 })
 await measure()
 require('node:assert/strict').deepEqual(await p.evaluate(()=>[...channels.values()].map(ch=>Math.round(ch.target*ch.bus.gain.value*100))),Array.from({length:12},(_,i)=>5*(i+1)))
+require('node:assert/strict').deepEqual(await p.evaluate(async()=>[
+ (await handle({op:'dim'})).master,
+ (await handle({op:'master',privateMode:true})).master,
+ (await handle({op:'dim'})).master,
+ (await handle({op:'dim'})).master,
+ (await handle({op:'master',value:72})).dimmed
+]),[10,100,50,10,false])
 await p.evaluate(async()=>{for(let i=1;i<=12;i++)await handle({op:'stop',id:i})})
 await c.send('HeapProfiler.collectGarbage');await measure()
 require('node:assert/strict').equal(await p.evaluate(()=>channels.size),0)

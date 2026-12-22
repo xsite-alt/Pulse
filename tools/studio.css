@@ -66,3 +66,9 @@ body:has(#soundSetup[open]){overflow:hidden}
 #demo #quick button:nth-child(6){background:#b5c5da}
 #demo #quick button:nth-child(7){background:#d6eaff}
 #quick{flex-wrap:wrap}
+
+#mixMemory{margin-top:16px;padding-top:15px;border-top:1px solid var(--border)}
+#mixMemory>div{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#mixMemory button{padding:10px 12px;font-size:13px}
+#mixMemory button:disabled{opacity:.45}
+#mixValues{color:var(--blue);font-size:13px}

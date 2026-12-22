@@ -16,8 +16,9 @@ function render13(){
  $$('#strength button').forEach((b,i)=>b.classList.toggle('selected',s.stable&&i+1===s.strength))
  $('#mini').classList.toggle('selected',prefs.compact)
 }
-let monitorJob,held=0
+let monitorJob,held=0,monitorVersion=0
 function monitor(){
+ const version=++monitorVersion
  clearTimeout(monitorJob)
  const el=$('#peak')
  if(!connected||document.hidden||$('main').hidden){
@@ -25,6 +26,7 @@ function monitor(){
  }
  monitorJob=setTimeout(async()=>{
    const stats=await chrome.runtime.sendMessage({to:'audio',op:'stats',id:tab.id}).catch(()=>null)
+   if(version!==monitorVersion)return
    const peak=stats?.peak||0
    showBackground(stats?.background||0)
    const db=s.stable&&!s.bypass&&Number.isFinite(stats?.db)?stats.db:null

@@ -138,6 +138,7 @@ $('focusDemo').onclick=async()=>{
  applyStudio()
 }
 function track(file){
+ $('mixMemory').hidden=!!file
  $('focusDemo').hidden=!!file
  pauseStudio()
  if(customURL)URL.revokeObjectURL(customURL)
@@ -191,3 +192,17 @@ $('detect').onclick=()=>setTimeout(()=>{
  const v=$('detect').dataset.version
  $('detected').textContent=v?(english?'Installed · ':'Установлено · ')+v:(english?'No response. For older versions, check the folder below.':'Нет ответа. Для старых версий проверь папку ниже.')
 },80)
+
+let savedMix
+$('captureMix').onclick=()=>{
+ savedMix=[$('melody').value,$('beat').value]
+ $('recallMix').disabled=false
+ $('mixValues').textContent=(english?'Saved · ':'Сохранено · ')+savedMix.join('% / ')+'%'
+}
+$('recallMix').onclick=()=>{
+ if(!savedMix)return
+ $('melody').value=savedMix[0]
+ $('beat').value=savedMix[1]
+ applyStudio()
+ $('mixValues').textContent=(english?'Applied · ':'Применено · ')+savedMix.join('% / ')+'%'
+}

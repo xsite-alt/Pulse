@@ -1,4 +1,4 @@
-Pulse 3.5 • Расширение для Chrome 116+ на компьютере
+Pulse 4.0 • Расширение для Chrome 116+ на компьютере
 
 Распакуй архив в постоянную папку. Открой chrome://extensions и включи режим разработчика.
 Нажми «Загрузить распакованное расширение» и укажи папку Pulse с manifest.json.
@@ -19,7 +19,7 @@ Chrome покажет индикатор захвата. Обработка ло
 • Игровой режим временно приглушает текущую вкладку. Эко-режим отключает анимации.
 • В настройках кнопка «Расширения» открывает chrome://extensions.
 
-Обновление — открой Pulse-Update-3.5.html в Chrome и выбери прежнюю папку Pulse.
+Обновление — открой Pulse-Update-4.0.html в Chrome и выбери прежнюю папку Pulse.
 После установки нажми круглую стрелку на карточке расширения в chrome://extensions.
 Сайт проекта https://xsite-alt.github.io/Pulse/ получает кнопку для открытия диспетчера расширений, если Pulse установлен и разрешён на этой странице.
 
@@ -57,3 +57,6 @@ Pulse is free, open-source and ad-free. GPL-3.0-only. See LICENSE.txt.
 
 3.5 • Настройки → Сайт → Последний % или Профиль. В новой вкладке один раз открой Pulse. Для музыки выбери оставшуюся долю громкости при воспроизведении другой вкладки. Правила сайта остаются локальными и не включены в экспорт JSON.
 3.5 • Settings → Site → Last volume or Profile. Open Pulse once in each new tab. Set Background music to the fraction to keep while another tab plays. Site memory is local and excluded from JSON exports.
+
+4.0 • Микшер → Сцены. Сохрани уровни подключённых сайтов. «Тише ×5» оставляет пятую часть общей громкости до возврата или ручной регулировки.
+4.0 • Mixer → Scenes. Save connected site levels. Dim keeps one fifth of master volume until restored or adjusted.

@@ -44,7 +44,10 @@ function arrange(panel,id){
  panel.firstChild.prepend(handle)
  panel.firstChild.append(pin)
 }
-function displayMaster(n){
+function displayMaster(n,dimmed=false){
+ $('#dim').textContent=dimmed?tr('Вернуть','Restore'):tr('Тише ×5','Dim ÷5')
+ $('#dim').setAttribute('aria-pressed',dimmed)
+ $('#dim').title=tr('Временно оставить 20% общей громкости','Temporarily keep 20% of master volume')
  $('#master').value=n
  $('#master').style.setProperty('--x',n+'%')
  $('#unity').textContent=n+'%'
@@ -149,7 +152,13 @@ function card(t,playing,muted=false){
 }
 function render(playing,quiet){
  playing.sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id))||positionOf(a.id)-positionOf(b.id))
- const key=JSON.stringify([status.solo,playing.map(t=>[t.id,t.url,t.title,t.windowId,active[t.id]?.vol,active[t.id]?.game]),quiet.map(t=>[t.id,t.title,t.windowId])])
+ const allPlaying=playing
+ const query=$('#filter').value.trim().toLowerCase()
+ if(query){
+   const matches=t=>[brand(host(t.url)),host(t.url),t.title].join(' ').toLowerCase().includes(query)
+   playing=playing.filter(matches);quiet=quiet.filter(matches)
+ }
+ const key=JSON.stringify([query,allPlaying.map(t=>t.id),status.solo,playing.map(t=>[t.id,t.url,t.title,t.windowId,active[t.id]?.vol,active[t.id]?.game]),quiet.map(t=>[t.id,t.title,t.windowId])])
  if(key===signature||dragging)return
  signature=key
  $('#count').textContent=tr('Играет · ','Playing · ')+playing.length
@@ -157,12 +166,12 @@ function render(playing,quiet){
  const animate=!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  const positions=new Map()
  if(animate)for(const panel of $('main').children)positions.set(panel.dataset.id,panel.offsetTop)
- $('main').replaceChildren(...playing.map(t=>card(t,playing)))
+ $('main').replaceChildren(...playing.map(t=>card(t,allPlaying)))
  if(animate)for(const panel of $('main').children){
    const delta=positions.get(panel.dataset.id)-panel.offsetTop
    if(delta)panel.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'})
  }
- if(!playing.length)$('main').append(node('section','note',tr('Здесь появятся вкладки со звуком','Tabs playing audio will appear here')))
+ if(!playing.length)$('main').append(node('section','note',query?tr('Ничего не найдено','No results'):tr('Здесь появятся вкладки со звуком','Tabs playing audio will appear here')))
  $('details').hidden=!quiet.length
  $('summary').textContent=tr('Заглушены в микшере · ','Muted in mixer · ')+quiet.length
  $('#quiet').replaceChildren(...quiet.map(t=>card(t,playing,true)))
@@ -197,10 +206,11 @@ async function tick(full){
      const [tabs,states,mix]=await Promise.all([chrome.tabs.query({}),call('list'),call('mixStatus')])
      last=tabs.filter(t=>t.id!==me.id&&t.incognito===me.incognito)
      active=states;status=mix
+     if($('#sceneBox').open)describe()
      $('.master').hidden=!last.some(t=>active[t.id])
      if(!$('.master').hidden&&!masterBusy){
        const value=await chrome.runtime.sendMessage({to:'audio',op:'master',privateMode:!!me.incognito}).catch(()=>null)
-       if(!masterBusy&&value?.master!=null)displayMaster(value.master)
+       if(!masterBusy&&value?.master!=null)displayMaster(value.master,value.dimmed)
      }
    }
    await sample()
@@ -219,6 +229,7 @@ async function init(){
  sessionKey=me.incognito?'privateOrder':'deskOrder'
  const saved=(await chrome.storage.session.get(sessionKey))[sessionKey]
  pins=saved?.pins||[];order=saved?.order||[]
+ initScenes()
  displayMaster(100)
  $('#global').textContent=tr('Общая громкость','Master volume')
  $('#explain').textContent=tr('Для всех подключённых вкладок','All connected tabs')
@@ -263,5 +274,124 @@ async function init(){
  document.addEventListener('visibilitychange',refresh)
  chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.prefs||changes.personal))location.reload()})
  await tick(true)
+}
+// Сохраняем только уровни уникальных сайтов. Две вкладки одного сайта нельзя уверенно сопоставить после перезапуска.
+let scenes=[],undo=[],sceneBusy=false
+function inputs(){
+ const rows=last.map(t=>({id:t.id,site:host(t.url),state:active[t.id]})).filter(r=>r.site&&r.state)
+ const counts=new Map()
+ for(const r of rows)counts.set(r.site,(counts.get(r.site)||0)+1)
+ return rows.filter(r=>counts.get(r.site)===1&&r.state.vol>0&&(!r.state.site||r.state.site===r.site))
+}
+function plan(entries){
+ const rows=inputs()
+ return entries.flatMap(e=>{
+   const r=rows.find(r=>r.site===e.site&&(e.id==null||e.id===r.id))
+   if(!r)return []
+   const vol=Math.min(e.vol,prefs.max,sites[e.site]?.cap||300)
+   return [{site:e.site,id:r.id,vol,from:r.state.vol}]
+ })
+}
+function describe(){
+ const index=+$('#pickScene').value
+ const scene=scenes[index]
+ const items=scene?plan(scene.entries):inputs().map(r=>({site:r.site,vol:r.state.vol}))
+ $('#preview').replaceChildren(...items.map(r=>{
+   const line=node('div','row')
+   line.append(node('b','',brand(r.site)),node('output','',(scene?r.from+'% → ':'')+r.vol+'%'))
+   return line
+ }))
+ $('#sceneHint').textContent=tr('Только подключённые сайты с одним источником и уровнем выше нуля. Общая громкость и эффекты сохраняют свои значения.','Only connected sites with one source above zero. Master and effects stay unchanged.')
+ $('#sceneName').hidden=!!scene
+ $('#deleteScene').hidden=!scene
+ $('#doScene').textContent=scene?tr('Применить','Apply'):tr('Сохранить','Save')
+ $('#doScene').disabled=!items.length||sceneBusy
+ $('#sceneCount').textContent=scene?items.length+' / '+scene.entries.length:tr('Источников · ','Sources · ')+items.length
+}
+function choose(index){
+ $('#pickScene').replaceChildren(new Option(tr('＋ Новая сцена','＋ New scene'),'-1'),...scenes.map((s,i)=>new Option(s.name,i)))
+ $('#pickScene').value=String(index)
+ describe()
+}
+async function applyLevels(entries,reverse=false){
+ const changes=plan(entries).filter(r=>r.from!==r.vol)
+ if(!changes.length){$('#sceneMsg').textContent=tr('Нет подходящих изменений','No matching changes');return}
+ const restored=[]
+ let failed=0
+ for(const r of changes){
+   try{
+     await call('sceneVolume',r.id,r)
+     restored.push({...r,vol:r.from})
+   }catch{failed++}
+ }
+ if(restored.length)undo=reverse?[]:restored
+ $('#revert').hidden=!undo.length
+ $('#sceneMsg').textContent=tr('Изменено · ','Changed · ')+restored.length+(failed?tr('  Пропущено · ','  Skipped · ')+failed:'')
+ refresh()
+}
+function initScenes(){
+ const dialog=$('#sceneBox')
+ const q=$('#filter')
+ q.placeholder=tr('Поиск по вкладкам','Find tabs')
+ q.setAttribute('aria-label',q.placeholder)
+ q.oninput=()=>{signature='';refresh()}
+ $('#scenes').hidden=!!me.incognito
+ $('#scenes').textContent=tr('Сцены','Scenes')
+ $('#revert').textContent=tr('Отменить','Undo')
+ $('#sceneName').placeholder=tr('Название, например «Стрим»','Name, e.g. Stream')
+ $('#sceneName').setAttribute('aria-label',$('#sceneName').placeholder)
+ $('#sceneTitle').textContent=tr('Сцены микшера','Mixer scenes')
+ $('#pickScene').setAttribute('aria-label',$('#sceneTitle').textContent)
+ $('#deleteScene').textContent=tr('Удалить','Delete')
+ $('#closeScene').title=tr('Закрыть','Close')
+ $('#closeScene').onclick=()=>dialog.close()
+ $('#pickScene').onchange=describe
+ $('#scenes').onclick=async()=>{
+   try{
+     scenes=(await chrome.storage.local.get('scenes40')).scenes40||[]
+     $('#sceneName').value=''
+     $('#sceneError').textContent=''
+     choose(scenes.length?0:-1)
+     dialog.showModal()
+   }catch(e){warn(e)}
+ }
+ function lock(action){
+   return async()=>{
+     if(sceneBusy)return
+     sceneBusy=true
+     try{await action()}catch(e){warn(e);dialog.close()}finally{sceneBusy=false}
+   }
+ }
+ $('#deleteScene').onclick=lock(async()=>{
+   const i=+$('#pickScene').value
+   if(i<0||!confirm(tr('Удалить сцену «','Delete “')+scenes[i].name+tr('»?','”?')))return
+   scenes.splice(i,1)
+   await chrome.storage.local.set({scenes40:scenes})
+   choose(scenes.length?0:-1)
+ })
+ $('#doScene').onclick=lock(async()=>{
+   const s=scenes[+$('#pickScene').value]
+   if(s){
+     dialog.close()
+     await applyLevels(s.entries)
+     return
+   }
+   const name=$('#sceneName').value.trim()
+   const entries=inputs().map(r=>({site:r.site,vol:r.state.vol}))
+   if(!name||!entries.length){$('#sceneError').textContent=tr('Нужны название и источник','Enter a name and connect a source');return}
+   const i=scenes.findIndex(s=>s.name.toLowerCase()===name.toLowerCase())
+   if(i>=0&&!confirm(tr('Заменить сцену?','Replace this scene?')))return
+   scenes[i<0?scenes.length:i]={name,entries}
+   await chrome.storage.local.set({scenes40:scenes})
+   dialog.close()
+   $('#sceneMsg').textContent=tr('Сохранено · ','Saved · ')+name
+ })
+ $('#revert').onclick=lock(()=>applyLevels(undo,true))
+ $('#dim').onclick=async()=>{
+   try{
+     const data=await chrome.runtime.sendMessage({to:'audio',op:'dim',privateMode:!!me.incognito})
+     displayMaster(data.master,data.dimmed)
+   }catch(e){warn(e)}
+ }
 }
 init().catch(warn)
