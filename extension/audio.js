@@ -17,6 +17,8 @@ function release(id) {
   const ch = channels.get(id)
   if (!ch) return
   channels.delete(id)
+  clearTimeout(ch.detach)
+  scheduleFocus()
   if(![...channels.values()].some(x=>x.group===ch.group))masters[ch.group]=100
   ch.level?.port.postMessage("stop")
   clearTimeout(ch.sleepJob)
@@ -68,13 +70,14 @@ async function open(id, token, group) {
     meter.fftSize=128
     const bus=ctx.createGain()
     bus.gain.value=masters[group]/100
-    meter.connect(bus).connect(ctx.destination)
+    const focus=ctx.createGain()
+    meter.connect(focus).connect(bus).connect(ctx.destination)
     const probe=ctx.createChannelSplitter(2)
     const meters=[ctx.createAnalyser(),ctx.createAnalyser()]
     meter.connect(probe)
     meters.forEach((m,i)=>{m.fftSize=2048;probe.connect(m,i)})
     await ctx.resume()
-    const ch={rack,group,bus,id,fold,sleep,wet,dry,guard,meters,samples:new Float32Array(2048),stream,ctx,bands,gain,comp,meter,tail,split,left,right}
+    const ch={focus,rack,group,bus,id,fold,sleep,wet,dry,guard,meters,samples:new Float32Array(2048),stream,ctx,bands,gain,comp,meter,tail,split,left,right}
     channels.set(id,ch)
     stream.getAudioTracks()[0].onended=()=>{if(channels.get(id)===ch)release(id)}
     return ch
@@ -133,8 +136,16 @@ async function update(ch,s) {
       },left*1000)
     }else param.linearRampToValueAtTime(1,time+.12)
   }
-  if(!ch.state||!!ch.state.bypass!==!!s.bypass){
-    for(const [node,value] of [[ch.dry,s.bypass?1:0],[ch.wet,s.bypass?0:1]]){
+  // Skip the entire wet chain for plain gain. Fade before detaching it.
+  const direct=!!s.bypass||(!s.stable&&!s.balance&&!s.mono&&!s.fx?.slice(0,4).some(Boolean)&&(s.amount===0||!s.eq.some(Boolean)))
+  if(ch.direct!==direct){
+    ch.direct=direct
+    clearTimeout(ch.detach)
+    if(!direct&&ch.detached){ch.wet.connect(ch.gain);ch.detached=false}
+    if(direct)ch.detach=setTimeout(()=>{
+      if(ch.direct&&!ch.detached){ch.wet.disconnect();ch.detached=true}
+    },90)
+    for(const [node,value] of [[ch.dry,direct?1:0],[ch.wet,direct?0:1]]){
       node.gain.cancelAndHoldAtTime(time)
       node.gain.linearRampToValueAtTime(value,time+.035)
     }
@@ -177,9 +188,13 @@ async function update(ch,s) {
     gain.gain.linearRampToValueAtTime(value,time+(soft?(s.fade??400)/1000:.025))
     ch.target=value
   }
+  const changed=!ch.state||ch.state?.background!==s.background
   ch.state=s
+  if(changed)scheduleFocus()
 }
 async function handle({op,id,token,state,value,privateMode}) {
+  if(op==='watches')return watches()
+  if(op==='sources'){external=value;if(watches())sampleFocus();return true}
   if(op==='master'){
     const group=Number(!!privateMode)
     if(Number.isFinite(value)&&[...channels.values()].some(ch=>ch.group===group)){
@@ -191,7 +206,7 @@ async function handle({op,id,token,state,value,privateMode}) {
   if(op==='meters')return Object.fromEntries([...channels].map(([k,ch])=>[k,ch.target?peakOf(ch):0]))
   if(op==='stats'){
     const ch=channels.get(id),master=masters[ch?.group||0]
-    return {peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,master}
+    return {peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,background:ch?.reduced||0,master}
   }
   if(op==='all') return Object.fromEntries([...channels].map(([k,v])=>[k,v.state]))
   if(op==='stop') {release(id);return true}
@@ -227,3 +242,29 @@ chrome.runtime.onMessage.addListener((m,_,reply)=>{
   handle(m).then(reply,e=>reply({error:e.message}))
   return true
 })
+
+// Background channels never trigger one another. Keep incognito audio separate.
+let external=[],focusJob
+function watches(){return [...channels.values()].some(ch=>ch.state?.background)}
+function sampleFocus(){
+ const now=Date.now(),active=[false,false]
+ for(const [id,group] of external)if(!channels.has(id))active[group]=true
+ for(const ch of channels.values()){
+   if(ch.state?.background||!ch.target)continue
+   if(peakOf(ch)>.0006)ch.lastHeard=now
+   if(ch.lastHeard&&now-ch.lastHeard<800)active[ch.group]=true
+ }
+ for(const ch of channels.values()){
+   const reduction=active[ch.group]&&ch.state?.background||0
+   if((ch.reduced||0)===reduction)continue
+   ch.reduced=reduction
+   const p=ch.focus.gain,t=ch.ctx.currentTime
+   p.cancelAndHoldAtTime(t)
+   p.linearRampToValueAtTime(reduction?reduction/100:1,t+(reduction?.18:.65))
+ }
+}
+function scheduleFocus(){
+ clearInterval(focusJob)
+ if(watches()||[...channels.values()].some(ch=>ch.reduced))sampleFocus()
+ if(watches()&&channels.size>1)focusJob=setInterval(sampleFocus,175)
+}

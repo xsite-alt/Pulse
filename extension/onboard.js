@@ -3,7 +3,7 @@
  document.documentElement.classList.toggle("eco",!!prefs?.eco)
  const en=prefs?.lang==='en'
  document.documentElement.lang=en?'en':'ru'
- document.body.classList.toggle('bright',['light','arctic'].includes(prefs?.theme)||(prefs?.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))
+ document.body.classList.toggle('bright',['light','arctic','frost'].includes(prefs?.theme)||(prefs?.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches))
  const close=()=>window.close()
  createWizard(document.getElementById('wizard'),en,close,async(code,tone)=>{
    const {library={},personal={}}=await chrome.storage.local.get(['library','personal'])

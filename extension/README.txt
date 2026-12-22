@@ -1,4 +1,4 @@
-Pulse 3.0 • Расширение для Chrome 116+ на компьютере
+Pulse 3.5 • Расширение для Chrome 116+ на компьютере
 
 Распакуй архив в постоянную папку. Открой chrome://extensions и включи режим разработчика.
 Нажми «Загрузить распакованное расширение» и укажи папку Pulse с manifest.json.
@@ -19,7 +19,7 @@ Chrome покажет индикатор захвата. Обработка ло
 • Игровой режим временно приглушает текущую вкладку. Эко-режим отключает анимации.
 • В настройках кнопка «Расширения» открывает chrome://extensions.
 
-Обновление — открой Pulse-Update-3.0.html в Chrome и выбери прежнюю папку Pulse.
+Обновление — открой Pulse-Update-3.5.html в Chrome и выбери прежнюю папку Pulse.
 После установки нажми круглую стрелку на карточке расширения в chrome://extensions.
 Сайт проекта https://xsite-alt.github.io/Pulse/ получает кнопку для открытия диспетчера расширений, если Pulse установлен и разрешён на этой странице.
 
@@ -51,3 +51,9 @@ Pulse is free, open-source and ad-free. GPL-3.0-only. See LICENSE.txt.
 
 3.0 • Настройки → Мастер звука. Подбери пресет или введи код с https://xsite-alt.github.io/Pulse/#setup. Сохрани результат и выбери его в эквалайзере. Перед обновлением скачай ZIP прежней версии. Копию настроек ищи в персонализации.
 3.0 • Settings → Sound setup. Choose a sound or enter a code from the website, save it and select it in Equalizer. Download the previous ZIP before updating. Check Customize for a settings snapshot.
+
+3.3 • Удерживай + или − для изменения громкости. Галочка рядом с профилем показывает совпадение. «Эквалайзер → Пресеты» открывает новые варианты. Нажми Pulse для сравнения с оригиналом. Сохранённый профиль можно применить вручную после перезапуска Chrome.
+3.3 • Hold + or − to adjust volume. A check mark means your current sound matches the site profile. Find new sounds under Equalizer → Presets. Press Pulse to compare with the original. Reapply saved profiles manually after restarting Chrome.
+
+3.5 • Настройки → Сайт → Последний % или Профиль. В новой вкладке один раз открой Pulse. Для музыки выбери оставшуюся долю громкости при воспроизведении другой вкладки. Правила сайта остаются локальными и не включены в экспорт JSON.
+3.5 • Settings → Site → Last volume or Profile. Open Pulse once in each new tab. Set Background music to the fraction to keep while another tab plays. Site memory is local and excluded from JSON exports.

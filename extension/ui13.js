@@ -26,7 +26,13 @@ function monitor(){
  monitorJob=setTimeout(async()=>{
    const stats=await chrome.runtime.sendMessage({to:'audio',op:'stats',id:tab.id}).catch(()=>null)
    const peak=stats?.peak||0
-   $('#correction').textContent=s.stable&&!s.bypass?((stats?.db>0?'+':'')+(stats?.db||0)+' dB'):'—'
+   showBackground(stats?.background||0)
+   const db=s.stable&&!s.bypass&&Number.isFinite(stats?.db)?stats.db:null
+   const correction=$('#correction')
+   correction.textContent=db===null?'—':(db>0?'+':'')+db.toFixed(1)+' dB'
+   correction.style.setProperty('--gain',Math.min(50,Math.abs(db)*4)+'%')
+   correction.classList.toggle('cut',db<0)
+   correction.title=tr('Текущая поправка стабилизации','Live gain compensation')
    $('#busInfo').hidden=!(stats?.master<100)
    $('#busInfo').textContent=tr('Микшер ','Mixer ')+(stats?.master??100)+'%'
    if(peak>=1)held=Date.now()+1100
@@ -60,10 +66,12 @@ function setup13(){
    b.onclick=()=>change({stable:true,strength:i+1})
  })
  $('#settings').addEventListener('click',()=>queueMicrotask(()=>setTimeout(monitor,0)))
- for(const id of ['prefsAudio','prefsStyle'])$('#'+id).onclick=()=>{
+ for(const id of ['prefsAudio','prefsStyle','prefsSite'])$('#'+id).onclick=()=>{
    const audio=id==='prefsAudio'
-   $('#styleSettings').hidden=audio;$('#audioSettings').hidden=!audio
-   $('#prefsAudio').classList.toggle('selected',audio);$('#prefsStyle').classList.toggle('selected',!audio)
+   $('#styleSettings').hidden=id!=='prefsStyle';$('#audioSettings').hidden=!audio
+   $('#siteSettings').hidden=id!=='prefsSite'
+   $('#prefsSite').classList.toggle('selected',id==='prefsSite')
+   $('#prefsAudio').classList.toggle('selected',audio);$('#prefsStyle').classList.toggle('selected',id==='prefsStyle')
  }
  $('#reload').onclick=()=>{
    if(confirm(tr('Перезапустить Pulse после замены файлов? Активная обработка звука отключится.','Reload Pulse after updating files? Active sound processing will stop.'))){rpc('mixAll').finally(()=>chrome.runtime.reload())}

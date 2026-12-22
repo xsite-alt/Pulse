@@ -4,7 +4,7 @@ const channel={},personal={sites:{'example.org':{cap:100,step:0,panel:'mix'}}}
 let installed,store={}
 let opened=false,denied=false
 const chrome={
- runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"3.0.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
+ runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"3.5.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
    if(m.op==='all')return structuredClone(channel)
    if(m.op==='set')channel[m.id]=structuredClone(m.state)
    if(m.op==='stop')delete channel[m.id]
@@ -22,21 +22,28 @@ const run=(op,patch={})=>context.send({op,id:1,patch})
 ;(async()=>{
  await installed({reason:'install'})
  assert.equal(store.upgrade30,undefined)
- await installed({reason:'update',previousVersion:'2.8.0'})
+ await installed({reason:'update',previousVersion:'3.3.0'})
  const original=store.upgrade30
- assert.equal(original.from,'2.8.0')
+ assert.equal(original.from,'3.3.0')
  assert.equal(original.snapshot.personal.sites['example.org'].cap,100)
  context.validateSnapshot(original.snapshot)
- await installed({reason:'update',previousVersion:'3.0.0'})
+ await installed({reason:'update',previousVersion:'3.5.0'})
  assert.equal(store.upgrade30,original)
  denied=true
  await assert.rejects(run('set',{vol:200}))
  assert.equal(opened,false)
  denied=false
+ const key='pulse35:example.org'
+ store[key]={mode:'last',volume:29,background:30}
  await run('set',{vol:220});assert.equal(channel[1].vol,100)
+ assert.equal(store[key].volume,100)
  await run('remoteVolume',{vol:300});assert.equal(channel[1].vol,100)
  personal.sites['example.org'].cap=200
  await run('remoteVolume',{vol:300});assert.equal(channel[1].vol,200)
+ assert.equal(store[key].volume,200)
+ await context.rememberVolume({privateMode:true,site:'example.org',vol:14})
+ assert.equal(store[key].volume,200)
+ await assert.rejects(run('set',{site:'other.org',vol:42}))
  personal.sites['example.org'].cap=150
  await run('limits');assert.equal(channel[1].vol,150)
  await run('stop');assert.equal(opened,false)

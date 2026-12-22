@@ -35,7 +35,7 @@ function drawFX(){
    fill(el,n);el.nextElementSibling.textContent=n+'%'
    el.disabled=i===2&&!!s.mono
  })
- $('#fxHelp').textContent=s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Сравни звук кнопкой A/B','Compare with A/B')
+ $('#fxHelp').textContent=s.bypass?tr('Нажми «Оригинал» для возврата','Tap Original to restore'):s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Нажми Pulse для сравнения','Tap Pulse to compare')
  $('#fxReset').disabled=!fx.some(Boolean)&&s.mode!=='night'
  $('[data-tab=fx]').classList.toggle('lit',fx.some(Boolean)&&!s.bypass)
 }
@@ -47,4 +47,28 @@ function animateDigits(input,value){
      input.animate([{transform:'translateY('+(+input.value<value?4:-4)+'px)',opacity:.68},{transform:'none',opacity:1}],{duration:165,easing:'ease-out'})
    lastMove=now
  }
+}
+
+// Preserve normal keyboard clicks. Pointer auto-repeat starts only after a hold.
+function bindStep(el,dir){
+ let timer,started,repeated=false
+ const step=()=>{
+   const v=clamp(s.vol+dir*(siteView.step||prefs.step),maxHere())
+   if(v!==s.vol||s.mute)volume(v)
+ }
+ function end(){clearTimeout(timer)}
+ function repeat(){
+   repeated=true;step()
+   timer=setTimeout(repeat,performance.now()-started>1350?65:130)
+ }
+ el.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return
+   end();repeated=false;started=performance.now()
+   el.setPointerCapture(e.pointerId)
+   timer=setTimeout(repeat,380)
+ }
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=end
+ el.onclick=e=>{if(!repeated||!e.detail)step();repeated=false}
+ window.addEventListener('blur',end)
+ document.addEventListener('visibilitychange',end)
 }

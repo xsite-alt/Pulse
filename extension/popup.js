@@ -31,7 +31,7 @@ function warn(e){
 function translate(){
  document.documentElement.lang=prefs.lang
  if(prefs.lang!=='en')return
- const dict={'Эффекты':'Effects','Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
+ const dict={'Сайт':'Site','При открытии Pulse':'When opening Pulse','Только вкладка':'Tab only','Последний %':'Last volume','Профиль':'Profile','Фоновая музыка':'Background music','Выкл.':'Off','Эффекты':'Effects','Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
  for(const el of $$('body *')){
    for(const n of el.childNodes)if(n.nodeType===3&&dict[n.data])n.data=dict[n.data]
    for(const a of ['title','aria-label'])if(dict[el.getAttribute(a)])el.setAttribute(a,dict[el.getAttribute(a)])
@@ -63,7 +63,7 @@ function draw(){
  $('.ticks').hidden=hide.includes('ticks')
 
  $('#compare').setAttribute('aria-pressed',!!s.bypass)
- $('#compare').textContent=s.bypass?tr('Исходный','Original'):'A/B'
+ $('#compare').textContent=s.bypass?tr('Оригинал','Original'):'Pulse'
  $('#compare').title=s.bypass?tr('Вернуть эффекты Pulse','Restore Pulse effects'):tr('Сравнить без эффектов, моно и баланса','Compare without effects, mono or balance')
  $('#compare').disabled=!s.bypass&&!s.mono&&!s.stable&&!s.balance&&!(s.fx||[]).some(Boolean)&&!s.eq.some(Boolean)&&s.mode!=='night'
  document.body.classList.toggle('bypass',!!s.bypass)
@@ -77,7 +77,7 @@ function draw(){
  num.value=s.vol
  num.style.width=(String(s.vol).length+.18)+'ch'
  $('#vol').max=1000
- fill($('#vol'),position(s.vol));render13()
+ fill($('#vol'),position(s.vol));render13();showBackground(activeReduction)
  $('#mute').setAttribute('aria-pressed',String(s.mute||s.mixerMuted||!s.vol))
  $('#mute').innerHTML=svg(s.mute||s.mixerMuted||!s.vol?'silent':'sound')
  $('#mute').title=s.mute||s.mixerMuted||!s.vol?tr('Включить звук','Unmute'):tr('Выключить звук','Mute')
@@ -88,15 +88,18 @@ function draw(){
  })
  const base=profiles[site],pr=base?.variants?.[base.last]||base
  const same=pr&&String(pr.fx||initial().fx)===String(s.fx||initial().fx)&&s.amount===(pr.amount??100)&&s.kind===(pr.kind||"auto")&&s.speed===(pr.speed||"normal")&&!!s.mono===!!pr.mono&&(!pr.stable||(pr.strength||2)===(s.strength||2))&&!!pr.stable===!!s.stable&&(pr.balance||0)===(s.balance||0)&&pr.vol===s.vol&&pr.mode===s.mode&&String(pr.eq)===String(s.eq)
- $('#save').classList.toggle('saved',!!same)
+ $('#save').classList.toggle('matched',!!same)
  $('#save').title=tr('Профили сайта','Site profiles')
- $('#profile').hidden=!pr||same
- if(pr&&!same){
-   const apply=button(Math.min(pr.vol,maxHere())+'%',()=>change(profileOf(pr)))
+ $('#profile').hidden=!pr
+ if(pr){
+   const apply=$('#profile button')||button('',()=>{})
+   apply.onclick=()=>change(profileOf(pr))
+   apply.classList.toggle('matched',!!same)
+   apply.textContent=Math.min(pr.vol,maxHere())+'%'
    apply.title=tr('Применить профиль сайта','Apply site profile')+' '+(base.last||'')
    apply.setAttribute('aria-label',apply.title+' '+apply.textContent)
-   apply.prepend((base.last||tr('Профиль','Profile')).slice(0,9)+' · ')
-   $('#profile').replaceChildren(apply)
+   apply.prepend((same?'✓ ':'')+(base.last||tr('Профиль','Profile')).slice(0,9)+' · ')
+   if(!apply.isConnected)$('#profile').replaceChildren(apply)
  }
  const reset=$('#reset')
  reset.disabled=!connected&&!restore
@@ -211,8 +214,8 @@ function controls(){
  $('#num').onfocus=e=>e.target.select()
  $('#num').onchange=e=>/^\d+$/.test(e.target.value)?volume(+e.target.value):draw()
  $('#num').onkeydown=e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){draw();e.target.blur()}}
- $('#minus').onclick=()=>volume(s.vol-(siteView.step||prefs.step))
- $('#plus').onclick=()=>volume(s.vol+(siteView.step||prefs.step))
+ bindStep($('#minus'),-1)
+ bindStep($('#plus'),1)
  $('.hero').onwheel=e=>{e.preventDefault();volume(s.vol-Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?1:(siteView.step||prefs.step)))}
  $('#mute').onclick=()=>s.mixerMuted?mixAction('mixOne',{id:tab.id}):s.vol?change({mute:!s.mute}):volume(s.lastPositive||100)
  $('#reset').onclick=()=>restore?change(restore):connected&&change(initial(),true)
@@ -382,11 +385,13 @@ function renderStars(){
 }
 function theme(){
  document.documentElement.dataset.skin=prefs.theme
- document.documentElement.classList.toggle('light',['light','arctic'].includes(prefs.theme)||(prefs.theme==='auto'&&system.matches))
+ document.documentElement.classList.toggle('light',['light','arctic','frost'].includes(prefs.theme)||(prefs.theme==='auto'&&system.matches))
  document.documentElement.classList.toggle('mini',!!prefs.compact&&!$('main').hidden)
  document.documentElement.dataset.accent=prefs.accent
  const custom=prefs.accent==='custom'&&personal.color
- document.documentElement.style.setProperty('--accent',custom?legible(custom,document.documentElement.classList.contains('light')):'')
+ const bright=document.documentElement.classList.contains('light')
+ const palette={purple:['#ccacff','#693abb'],mint:['#76e6c1','#006855'],silver:['#d7e1ef','#405473']}
+ document.documentElement.style.setProperty('--accent',custom?legible(custom,bright):palette[prefs.accent]?.[+bright]||'')
  $('#accent').querySelector('[value=custom]').hidden=!personal.color
  document.documentElement.classList.toggle('eco',prefs.eco)
  $('#appearance').value=prefs.theme
@@ -403,7 +408,7 @@ function settings(){
    $('#appearance').value=document.documentElement.classList.contains('light')?'dark':'light'
    $('#appearance').onchange()
  }
- for(const el of $$('aside select')){
+ for(const el of $$('aside select:not(#siteSettings select)')){
    const key=el.id==='appearance'?'theme':el.id
    el.value=String(prefs[key])
    el.onchange=async()=>{
@@ -453,9 +458,58 @@ async function init(){
  $('[data-tab='+panel+']').click()
  renderStars()
  tabs()
+ await setupRecall()
  chrome.tabs.onUpdated.addListener((id,info)=>{if(id!==tab.id&&['audible','title','mutedInfo','url'].some(k=>k in info))refreshTabs()})
  chrome.tabs.onRemoved.addListener(id=>{heardAt.delete(id);refreshTabs()})
  document.addEventListener('visibilitychange',refreshTabs)
  for(const b of $$('nav button,#settings,#mini'))b.addEventListener('click',()=>setTimeout(refreshTabs,0))
+}
+let activeReduction=0
+function showBackground(amount){
+ if(!amount&&!activeReduction)return
+ activeReduction=amount
+ render13()
+ if(amount&&s.background&&!s.mute&&!s.mixerMuted){
+   $('#actual').hidden=false
+   $('#actual').textContent='↓ '+Math.round(s.vol*amount/100*(s.game?prefs.duck/100:1))+'%'
+ }
+ $('#actual').classList.toggle('reduced',!!amount)
+}
+async function setupRecall(){
+ const enabled=!!site&&!tab.incognito&&/^https?:/.test(tab.url)
+ const key='pulse35:'+site,mode=$('#recall'),bg=$('#backgroundMix')
+ $('#ruleSite').textContent=enabled?brand(site):tr('Только для обычных сайтов','Regular websites only')
+ mode.disabled=bg.disabled=!enabled
+ if(!enabled)return
+ const rule=(await chrome.storage.local.get([key]))[key]||{}
+ const base=profiles[site],profile=base?.variants?.[base.last]||base
+ mode.value=rule.mode||'tab'
+ bg.value=rule.background?rule.background+'%':'0'
+ function help(){
+   $('#ruleHelp').textContent=mode.value==='profile'?
+     (profile?tr('Применится сохранённый профиль.','Your saved profile will be applied.'):tr('Сначала сохрани профиль кнопкой закладки.','Save a profile with the bookmark first.')):
+     mode.value==='last'?tr('В новой вкладке открой Pulse один раз, чтобы вернуть уровень.','Open Pulse once on a new tab to restore volume.'):
+     tr('После закрытия вкладки уровень сбрасывается.','Closing this tab resets its volume.')
+   $('#mixHelp').textContent=tr('Пока звучит другая вкладка, оставлять выбранную долю громкости. В новой вкладке сначала открой Pulse.','Keep this fraction of volume while another tab plays. Open Pulse first on each new tab.')
+ }
+ help()
+ mode.onchange=bg.onchange=async e=>{
+   const background=parseInt(bg.value)||0
+   mode.disabled=bg.disabled=true
+   try{
+     const next={mode:mode.value,background}
+     if(next.mode==='last')next.volume=s.vol
+     if(next.mode==='tab'&&!background)await chrome.storage.local.remove(key)
+     else await chrome.storage.local.set({[key]:next})
+     help()
+     const patch=e.target===mode&&next.mode==='profile'&&profile?profileOf(profile):{}
+     if(background||s.background||patch.eq)await change({...patch,site,background})
+   }catch(err){warn(err)}finally{mode.disabled=bg.disabled=false}
+ }
+ if(connected||revision)return
+ const patch=mode.value==='last'&&Number.isInteger(rule.volume)?{vol:rule.volume}:
+   mode.value==='profile'&&profile?profileOf(profile):{}
+ const background=parseInt(bg.value)||0
+ if(background||patch.eq||patch.vol!=null&&patch.vol!==100)await change({...patch,site,background})
 }
 init().catch(warn)

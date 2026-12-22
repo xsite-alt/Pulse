@@ -21,7 +21,7 @@ function drawPro(){
  drawFX()
  $('#history').hidden=!past.length
  $('#kind').value=s.kind||'auto';$('#speed').value=s.speed||'normal'
- if(!s.stable||s.bypass)$('#correction').textContent='—'
+ if(!s.stable||s.bypass){$("#correction").textContent="—";$("#correction").style.setProperty("--gain","0%")}
  fill($('#amount'),s.amount??100)
  $('#amtLabel').textContent=(s.amount??100)+'%'
  const points=s.eq.map((v,i)=>[17+i*34,54-3.25*v])
@@ -84,7 +84,7 @@ function setupPro(){
    return new DOMPoint(e.clientX,e.clientY).matrixTransform(curve.getScreenCTM().inverse())
  }
  const idx=e=>Math.max(0,Math.min(9,Math.floor(coord(e).x/34)))
- curve.onpointerdown=e=>{point=idx(e);curve.setPointerCapture(e.pointerId);curve.onpointermove(e)}
+ curve.onpointerdown=e=>{e.preventDefault();point=idx(e);curve.setPointerCapture(e.pointerId);curve.onpointermove(e)}
  curve.onpointermove=e=>{if(point>=0)adjust(point,(54-coord(e).y)/3.25)}
  curve.onlostpointercapture=curve.onpointercancel=()=>{point=-1}
  curve.ondblclick=e=>adjust(idx(e),0)
@@ -145,7 +145,7 @@ function openManager(isSite){
  rows.replaceChildren()
  const base=profiles[site]
  if(!isSite){
-   for(const k of ['acoustic','soft','detail']){
+   for(const k of ['electronic','hiphop','chill','studio','acoustic','soft','detail']){
      const b=button(titleOf(k,prefs.lang),()=>{modal.close();change({eq:extraEQ[k],mode:k,amount:100})})
      rows.append(b)
    }

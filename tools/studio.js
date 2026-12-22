@@ -64,7 +64,8 @@ function applyStudio(){
  const tone=currentTone(),set=(p,v)=>p.setTargetAtTime(v,ctx.currentTime,.016)
  set(master.gain,+$('demoGain').value/100)
  const bus=+$('demoBus').value/100
- set(stems[0].gain.gain,customURL?0:bus*+$('melody').value/100)
+ const dim=$('focusDemo').getAttribute('aria-pressed')==='true'
+ stems[0].gain.gain.setTargetAtTime(customURL?0:bus*+$('melody').value/100*(dim?.3:1),ctx.currentTime,dim?.06:.18)
  set(stems[1].gain.gain,customURL||$('solo').getAttribute('aria-pressed')==='true'?0:bus*+$('beat').value/100)
  rack.apply(tone.fx)
  bands.forEach((f,i)=>set(f.gain,tone.eq[i]))
@@ -129,7 +130,15 @@ $('solo').onclick=()=>{
  $('solo').setAttribute('aria-pressed',on)
  $('solo').textContent=on?(english?'Restore beat':'Вернуть ритм'):(english?'Solo melody':'Соло мелодии')
 }
+$('focusDemo').onclick=async()=>{
+ const dim=$('focusDemo').getAttribute('aria-pressed')!=='true'
+ $('focusDemo').setAttribute('aria-pressed',dim)
+ $('focusDemo').textContent=dim?(english?'Restore melody':'Вернуть мелодию'):(english?'Lower melody to 30%':'Приглушить мелодию до 30%')
+ if(!playing)$('play').click()
+ applyStudio()
+}
 function track(file){
+ $('focusDemo').hidden=!!file
  pauseStudio()
  if(customURL)URL.revokeObjectURL(customURL)
  customURL=file?URL.createObjectURL(file):''
@@ -163,6 +172,9 @@ const palettes=[
  ['#161719','#232427','#394047','#e2e6ed','#babdc6','#f4f7ff'],
  ['#ecf5f8','#fcfeff','#d6eef8','#076588','#486175','#162237'],
  ['#150f21','#241d35','#47315e','#d2b1ff','#c0adcf','#f4f7ff'],
+ ['#101113','#1b1d21','#283748','#a6d6ff','#acb1bd','#f6f7f9'],
+ ['#1b2028','#2b323d','#424e60','#e0ebfa','#bdc7d6','#f6f8fc'],
+ ['#e9eff6','#fcfdff','#dbeaff','#095aba','#49617c','#15263a'],
  ['#000','#090909','#13312c','#8eead7','#b4bcb9','#f4f7ff']
 ]
 switcher('skins',(i,label)=>{

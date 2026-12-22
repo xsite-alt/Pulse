@@ -23,6 +23,10 @@ async function badge(id,s,p) {
 }
 async function run({op,id,patch}) {
  if(op==='list')return states()
+ if(op==='sources'){
+   if(await exists()&&await audio('watches'))await notifySources()
+   return true
+ }
  const data=await chrome.storage.local.get(['prefs','personal'])
  const p={...defaults,...data.prefs}
  const maxFor=site=>Math.min(p.max,data.personal?.sites?.[site]?.cap||300)
@@ -42,6 +46,7 @@ async function run({op,id,patch}) {
    current.vol=Math.max(1,clamp(patch.vol,maxFor(current.site)))
    await audio('set',id,{state:current})
    await badge(id,current)
+   await rememberVolume(current)
    return current
  }
  if(op==='limits'){
@@ -69,6 +74,8 @@ async function run({op,id,patch}) {
  }
  const tab=await chrome.tabs.get(id)
  const site=host(tab.url)
+ if(patch?.site&&patch.site!==site)throw Error('Вкладка изменилась. Открой Pulse заново.')
+ const previous=all[id]?.vol,wasBackground=all[id]?.background
  const s=all[id]||initial()
  const mixerMuted=!!s.mixerMuted
  Object.assign(s,patch,{privateMode:!!tab.incognito,mixerMuted,limit:p.limit,site,fade:p.fade,duck:p.duck})
@@ -88,6 +95,8 @@ async function run({op,id,patch}) {
    throw e
  }
  await badge(id,s,p)
+ if(!all[id]||s.background!==wasBackground)await notifySources().catch(()=>{})
+ if(s.vol!==previous)await rememberVolume(s)
  return s
 }
 let queue=Promise.resolve()
@@ -113,11 +122,27 @@ chrome.storage.onChanged.addListener((changes,area)=>{
  if(area==='local'&&(changes.personal||changes.prefs))send({op:'limits'}).then(()=>chrome.runtime.sendMessage({to:'desk',op:'refresh'})).catch(()=>{})
 })
 chrome.tabs.onRemoved.addListener(id=>{
+ send({op:'sources'}).catch(()=>{})
  send({op:'stop',id})
  chrome.storage.session.get('mix16').then(({mix16})=>{if(mix16?.owner===id)send({op:'mixClose',id})})
 })
 chrome.tabs.onUpdated.addListener((id,info)=>{
+ if('audible' in info||'mutedInfo' in info)send({op:'sources'}).catch(()=>{})
  if(info.url)send({op:'list'}).then(all=>{
    if(all[id]&&all[id].site!==host(info.url))send({op:'stop',id})
  })
 })
+
+// Run through the same serialized queue as gain changes. Never store private sessions.
+async function rememberVolume(state){
+ if(state.privateMode||!state.site)return
+ const key='pulse35:'+state.site
+ const rule=(await chrome.storage.local.get(key))[key]
+ if(rule?.mode==='last'&&rule.volume!==state.vol)
+   await chrome.storage.local.set({[key]:{...rule,volume:state.vol}})
+}
+async function notifySources(){
+ const audible=await chrome.tabs.query({audible:true})
+ const ids=audible.filter(t=>!t.mutedInfo?.muted).map(t=>[t.id,Number(!!t.incognito)])
+ await audio('sources',null,{value:ids})
+}

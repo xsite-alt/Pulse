@@ -21,8 +21,10 @@ function icon(el,t){
 }
 const extraEQ={
  acoustic:[1,1,0,-1,-1,1,2,2,1,1],soft:[1,1,0,0,0,0,-1,-2,-3,-3],detail:[-2,-1,-1,0,0,1,2,2,1,0],
- music:[2,2,1,0,-1,0,1,1,2,1],movie:[4,3,1,-1,-1,1,2,2,1,0],
- games:[-2,-2,-1,0,1,2,3,2,1,0],podcast:[-9,-6,-3,-1,0,1,2,0,-2,-3]
+ music:[4,3,1,-1,-2,0,1,2,3,1],movie:[5,4,1,-2,-2,1,3,2,0,-1],
+ games:[-5,-4,-2,0,1,3,5,3,1,-1],podcast:[-9,-7,-4,-2,0,2,4,1,-3,-5],
+ electronic:[5,4,2,-2,-3,-1,1,3,4,2],hiphop:[6,5,1,-2,-1,2,3,0,-1,-2],
+ chill:[2,3,2,1,0,-1,-2,-3,-4,-5],studio:[-1,0,0,-1,0,1,2,1,0,-1]
 }
 const moreEN={'Стабилизация':'Stabilize','Звук':'Sound','Баланс':'Balance','Центр':'Center','Сохранить':'Save','Применить':'Apply','Удалить':'Delete','Акцент':'Accent','Голубой':'Blue','Фиолетовый':'Violet','Мятный':'Mint','Серебристый':'Silver','Визуализация':'Visualizer','Волна':'Wave','Спектр':'Spectrum','Частицы':'Particles','Минимализм':'Minimal','Эко-режим':'Eco mode'}
 let library,renderPicker
@@ -32,7 +34,7 @@ function soundPanel(){
  $('#balance').oninput=e=>change({balance:+e.target.value})
  $('#center').onclick=()=>change({balance:0})
  $('#presetName').placeholder=tr('Название пресета','Preset name')
- Object.entries(extraEQ).slice(3).forEach(([mode,eq],i)=>{
+ Object.entries(extraEQ).slice(3,7).forEach(([mode,eq],i)=>{
    const b=button(tr(['Музыка','Кино','Игры','Подкаст'][i],['Music','Movies','Games','Podcast'][i]),()=>change({mode,eq,amount:100}))
    b.dataset.mode=mode
    $('#extra').append(b)

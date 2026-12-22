@@ -3,7 +3,7 @@ const src=n=>fs.readFileSync(__dirname+'/../extension/'+n+'.js','utf8')
 const {check,night,defaults}=vm.runInNewContext(src('common')+'\n'+src('personal')+'\n'+src('rack')+'\n;({check:validateSnapshot,night:nightParameters,defaults:initial()})',{URL})
 const data={app:'Pulse',schema:1,prefs:{},profiles:{},personal:{stars:[],color:'',hidden:[],sites:{}},library:{demo:{mode:'custom',eq:Array(10).fill(0)}}}
 assert.deepEqual([...check(data).library.demo.fx],[0,0,0,0,0])
-for(const theme of ['midnight','graphite','arctic','lavender','oled']){
+for(const theme of ['midnight','carbon','silver','frost','graphite','arctic','lavender','oled']){
  data.prefs.theme=theme
  data.library.demo.fx=[0,34,67,100,45]
  const output=check(data)

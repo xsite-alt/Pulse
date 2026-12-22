@@ -31,3 +31,17 @@ for(const speed of ['slow','normal','fast']){
 fx.port.onmessage({data:'stop'})
 assert.equal(fx.process([],[]),false)
 console.log('All nine response combinations OK')
+// A quiet passage followed by a loud cut, then a return to quiet speech.
+const jump=new Level()
+const block=new Float32Array(128),result=new Float32Array(128)
+function feed(amp,ms){
+ for(let n=0;n<ms*48;n+=128){
+   for(let j=0;j<128;j++)block[j]=amp*Math.sin(j*Math.PI/16)
+   jump.process([[block]],[[result]])
+   assert(result.every(v=>Number.isFinite(v)&&Math.abs(v)<=.96))
+ }
+ return jump.gain
+}
+const quiet=feed(.03,3000),loud=feed(.8,100),again=feed(.03,4000)
+assert(quiet>1.5&&loud<.5&&again>1.5)
+console.log('Transition dB',...[quiet,loud,again].map(g=>(20*Math.log10(g)).toFixed(1)))

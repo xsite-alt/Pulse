@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pulse",
   "description": "Tab mixer, 10-band EQ, five audio effects and volume stabilization. Free, ad-free and open source. RU / EN.",
-  "version": "3.0.0",
+  "version": "3.5.0",
   "options_page": "customize.html",
   "minimum_chrome_version": "116",
   "permissions": [

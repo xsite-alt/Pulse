@@ -38,7 +38,8 @@ function arrange(panel,id){
  const pin=button(pinned?'★':'☆',()=>{
    pins=pinned?pins.filter(x=>x!==id):[...pins,id];storeOrder()
  },'pin')
- pin.title=tr('Закрепить вверху','Pin to top')
+ pin.title=pinned?tr('Открепить','Unpin'):tr('Закрепить вверху','Pin to top')
+ pin.setAttribute('aria-label',pin.title)
  pin.setAttribute('aria-pressed',pinned)
  panel.firstChild.prepend(handle)
  panel.firstChild.append(pin)
@@ -153,7 +154,14 @@ function render(playing,quiet){
  signature=key
  $('#count').textContent=tr('Играет · ','Playing · ')+playing.length
  $('#undoSolo').hidden=!status.solo
+ const animate=!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const positions=new Map()
+ if(animate)for(const panel of $('main').children)positions.set(panel.dataset.id,panel.offsetTop)
  $('main').replaceChildren(...playing.map(t=>card(t,playing)))
+ if(animate)for(const panel of $('main').children){
+   const delta=positions.get(panel.dataset.id)-panel.offsetTop
+   if(delta)panel.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'})
+ }
  if(!playing.length)$('main').append(node('section','note',tr('Здесь появятся вкладки со звуком','Tabs playing audio will appear here')))
  $('details').hidden=!quiet.length
  $('summary').textContent=tr('Заглушены в микшере · ','Muted in mixer · ')+quiet.length
@@ -170,7 +178,7 @@ async function sample(){
    if(t.mutedInfo?.muted&&(!a||t.mutedInfo.reason!=='capture'))return false
    if(!a)return t.audible
    if(a.mute||a.mixerMuted||!a.vol)return false
-   if(typeof meter?.[t.id]!=='boolean')return t.audible
+   if(meter?.[t.id]==null)return t.audible
    if(meter[t.id]>.00004)seen.set(t.id,now)
    return now-(seen.get(t.id)??-Infinity)<800
  })
@@ -238,7 +246,7 @@ async function init(){
  const root=document.documentElement
  root.lang=prefs.lang
  root.dataset.skin=prefs.theme;root.classList.toggle('eco',prefs.eco)
- const light=['light','arctic'].includes(prefs.theme)||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
+ const light=['light','arctic','frost'].includes(prefs.theme)||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  root.classList.toggle('light',light)
  root.dataset.accent=prefs.accent
  if(prefs.accent==='custom'&&data.personal?.color)root.style.setProperty('--accent',legible(data.personal.color,light))

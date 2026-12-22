@@ -1,4 +1,4 @@
-const presetNames={flat:['Ровно','Flat'],bass:['Бас','Bass'],voice:['Голос','Voice'],night:['Ночь','Night'],music:['Музыка','Music'],movie:['Кино','Movies'],games:['Игры','Games'],podcast:['Подкаст','Podcast'],acoustic:['Акустика','Acoustic'],soft:['Мягкие ВЧ','Soft highs'],detail:['Детали','Detail']}
+const presetNames={electronic:['Электроника','Electronic'],hiphop:['Хип-хоп','Hip-Hop'],chill:['Чилл','Chill'],studio:['Студия','Studio'],flat:['Ровно','Flat'],bass:['Бас','Bass'],voice:['Голос','Voice'],night:['Ночь','Night'],music:['Музыка','Music'],movie:['Кино','Movies'],games:['Игры','Games'],podcast:['Подкаст','Podcast'],acoustic:['Акустика','Acoustic'],soft:['Мягкие ВЧ','Soft highs'],detail:['Детали','Detail']}
 const layoutKeys=['wave','ticks','game','stable','compare','mix']
 const personalDefaults={color:'',hidden:[],stars:[],sites:{}}
 function legible(hex,light){
@@ -18,7 +18,7 @@ function validateSnapshot(raw){
  const int=(n,l,h)=>Number.isInteger(n)&&n>=l&&n<=h
  if(!object(raw)||raw.app!=='Pulse'||raw.schema!==1||!object(raw.prefs)||!object(raw.personal))bad()
  const prefs={...defaults}
- const choices={theme:['light','dark','auto','midnight','graphite','arctic','lavender','oled'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','dots','bars','line','off']}
+ const choices={theme:['light','dark','auto','midnight','graphite','arctic','lavender','oled','carbon','silver','frost'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','dots','bars','line','off']}
  for(const k of Object.keys(defaults)){
    if(!Object.hasOwn(raw.prefs,k))continue
    const v=raw.prefs[k]

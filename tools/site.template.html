@@ -180,18 +180,34 @@ html{overflow-x:clip}
 #saveTone,#normalize{margin:16px auto 0;align-self:center;height:42px;color:var(--blue);font-size:14px}
 @media(max-width:480px){#kinds button{font-size:11px;padding:7px 4px}.demoBus{font-size:11px}}
 STUDIO_CSS
+
+html{scroll-padding-top:105px}
+main>header{position:sticky;z-index:10;top:10px;margin:14px auto 0;padding:9px 15px;border:1px solid var(--border);border-radius:32px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(22px);box-shadow:0 8px 35px #0001}
+#updater .buttons{flex-wrap:wrap}
+#updater:not(.finished) #chromePage{display:none}
+#updater.finished #chromePage:not([hidden]){background:var(--blue);color:var(--button);margin:0;width:100%;padding:14px;font-size:15px}
+#updater.finished #chromePage:not([hidden])+#run{background:var(--tint);color:var(--blue);font-size:13px}
+#updater{margin:26px 0}
+#focusDemo{margin-top:10px;color:var(--blue);background:var(--tint);padding:10px 15px;border-radius:18px;font-size:14px}
+#focusDemo[aria-pressed=true]{background:var(--blue);color:var(--button)}
+@media(min-width:761px) and (max-height:850px){
+ #updater{margin:15px auto}#updater article,#updater aside{padding:20px 26px}
+ #updater h2{margin:10px 0}#updater p,#updater #info,#updater .buttons,#updater #note{margin:8px 0}
+ #updater aside svg{margin:14px 0;height:104px}#updater #detect{margin-top:10px}
+}
+@media(max-width:760px){main>header{padding:8px 10px;row-gap:6px;top:5px;border-radius:25px}html{scroll-padding-top:125px}.actions{gap:12px}.switch a{padding:6px 10px}}
 </style>
 <main>
 <header><a href="#home" id="top"><img id="logo" alt="">Pulse</a>
-<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 3.0</a></div>
+<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 3.5</a></div>
 <div class="actions"><button id="lang">EN</button><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme" aria-label="Светлая тема" title="Сменить тему">☼</button></div></header>
 <section id="home">
 <div id="splash">
 <div class="art"><svg id="ribbon" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="silk"><stop stop-color="#628fff" stop-opacity="0"/><stop offset=".32" stop-color="#6dbeff"/><stop offset=".6" stop-color="#70e6ff"/><stop offset=".84" stop-color="#ac8bff"/><stop offset="1" stop-color="#986eff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#silk)"></g></svg></div>
-<div class="intro"><span class="eyebrow">Pulse 3.0 для Chrome</span>
+<div class="intro"><span class="eyebrow">Pulse 3.5 для Chrome</span>
 <h1>Каждой вкладке<br><span>свой звук.</span></h1>
 <p>Убавь музыку, чтобы расслышать стрим. Усиль тихое видео до 300% и сохрани любимые настройки для каждого сайта.</p>
-<div class="buttons introButtons"><button id="startSetup">Подобрать звук</button><a id="download" class="primary" href="ZIP_URL" download="Pulse-3.0.zip">Скачать Pulse 3.0 <span>↓</span></a><a href="#features">▶ Послушать демо</a></div>
+<div class="buttons introButtons"><button id="startSetup">Подобрать звук</button><a id="download" class="primary" href="ZIP_URL" download="Pulse-3.5.zip">Скачать Pulse 3.5 <span>↓</span></a><a href="#features">▶ Послушать демо</a></div>
 <small>Бесплатно · Без рекламы · Открытый код · Chrome 116+ на ПК</small></div>
 <div id="demo"><div class="row"><b id="service">YouTube</b><span>Демо микшера</span></div>
 <div class="row"><button id="minus" aria-label="Тише">−</button><output>100<span>%</span></output><button id="plus" aria-label="Громче">+</button></div>
@@ -203,16 +219,16 @@ STUDIO_CSS
 STUDIO_HTML
 <dialog id="soundSetup"><div id="wizard"></div></dialog>
 <div id="finish"><img alt="" width="56" height="56"><h2>Понравилось? Скачивай Pulse.</h2><p>Открой первый ролик и настрой звук под себя.</p>
-<a class="primary" id="get" download="Pulse-3.0.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 3.0 →</a></div>
+<a class="primary" id="get" download="Pulse-3.5.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 3.5 →</a></div>
 <div id="install"><h2>Как установить Pulse</h2><div class="steps">
 <div><b>01　Распакуй архив</b><p>Оставь папку Pulse в постоянном месте. Внутри должен быть manifest.json.</p></div>
 <div><b>02　Открой расширения</b><p>Вставь адрес в Chrome и включи режим разработчика.</p><button id="copy">Скопировать chrome://extensions</button></div>
 <div><b>03　Подключи Pulse</b><p>Нажми «Загрузить распакованное расширение», выбери папку Pulse и закрепи значок.</p></div>
 </div></div></section>
 <section id="updater" hidden>
-<aside><span>Обновление для Chrome</span><h1>Pulse 3.0</h1>
+<aside><span>Обновление для Chrome</span><h1>Pulse 3.5</h1>
 <svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
-<h3>Что нового в 3.0</h3><ul><li>Сравни варианты в мастере звука.</li><li>Перенеси пресет с телефона по коду.</li><li>Сохрани копию прежних файлов перед установкой.</li></ul></aside>
+<h3>Что нового в 3.5</h3><ul><li>Возвращай громкость сайта.</li><li>Приглушай музыку на время видео.</li><li>Попробуй новый микшер в студии.</li></ul></aside>
 <article><nav><span>01　Папка</span><span>02　Проверка</span><span>03　Готово</span></nav>
 <button id="detect">Проверить версию расширения</button><small id="detected" role="status"></small><h2 id="heading"></h2><p id="message" role="status"></p>
 <div id="info"></div>
@@ -220,11 +236,11 @@ STUDIO_HTML
 <a id="backupZip" hidden>↓ Скачать копию прежних файлов</a>
 <small id="backupHint" hidden>Профили хранятся в Chrome. До обновления их можно сохранить через «Экспорт JSON» в настройках Pulse.</small>
 <progress hidden></progress>
-<div class="buttons"><button id="run"></button><button id="back" hidden>Другая папка</button></div>
+<div class="buttons"><button id="chromePage" hidden>Открыть chrome://extensions ↗︎</button><button id="run"></button><button id="back" hidden>Другая папка</button></div>
 <small id="note"></small>
 <details><summary>Как найти папку Pulse?</summary><p>Открой <code>chrome://extensions</code>, включи режим разработчика и нажми «Подробнее» у Pulse. Сверь путь и выбери папку с файлом manifest.json. Если папку удалили, создай пустую по прежнему пути.</p></details>
 </article></section>
-<button id="chromePage" hidden>Открыть chrome://extensions ↗︎</button><footer><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
+<footer><span>Работает локально · Без отправки файлов</span><span><a id="navLink" href="#update">Обновление и восстановление</a></span></footer></main>
 <script>
 const bundle=PAYLOAD
 STUDIO_I18N
@@ -247,6 +263,7 @@ const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
 let folder,original,phase,version
 function screen(step,title,msg,rows,label,note){
  phase=step
+ $("updater").classList.toggle("finished",step===2)
  $('backupHint').hidden=step!==1
  document.querySelectorAll('#updater nav span').forEach((e,i)=>e.classList.toggle('active',i<=step))
  $('heading').textContent=title;$('message').textContent=msg
@@ -262,11 +279,11 @@ function screen(step,title,msg,rows,label,note){
 function start(error){
  original=null
  prepareBackup(null)
- screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','3.0.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
+ screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','3.5.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
 }
 function done(clean){
  original=null
- screen(2,clean?'Файлы Pulse 3.0 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','3.0.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
+ screen(2,clean?'Файлы Pulse 3.5 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','3.5.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
  $('back').hidden=false
 }
 async function get(name){
@@ -289,7 +306,7 @@ async function selectFolder(){
  if(old){
    let m
    try{m=JSON.parse(new TextDecoder().decode(old))}catch{throw Error('Повреждён manifest.json. Проверь путь и распакуй ZIP в прежнюю папку.')}
-   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.[0-9]\.\d+|3\.0\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–3.0.0. Ничего не изменено.')
+   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.[0-9]\.\d+|3\.[0-5]\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–3.5.0. Ничего не изменено.')
    version=m.version
  }else{
    for await(const item of folder.keys()){
@@ -306,8 +323,8 @@ async function selectFolder(){
  if(!missing.length&&!diff.length)return done(true)
  original=backup
  prepareBackup(original,version)
- const repair=!version||version==='3.0.0'
- screen(1,repair?'Восстановить Pulse?':'Обновить до 3.0?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','3.0.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 3.0','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
+ const repair=!version||version==='3.5.0'
+ screen(1,repair?'Восстановить Pulse?':'Обновить до 3.5?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','3.5.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 3.5','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
  $('files').textContent=[...missing.map(n=>'＋ '+n),...diff.map(n=>'↻ '+n)].join('\n')
  $('diff').hidden=false
 }
@@ -335,7 +352,7 @@ async function install(){
        else if(await get(name))await folder.removeEntry(name)
      }catch{failed=true}
    }
-   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 3.0 в прежнюю папку.':e.message+' Обновление не применено.')
+   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 3.5 в прежнюю папку.':e.message+' Обновление не применено.')
  }finally{bar.hidden=true}
  done(false)
 }

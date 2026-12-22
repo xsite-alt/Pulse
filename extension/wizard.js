@@ -69,7 +69,7 @@ function createWizard(root,en,onClose,onSave){
    root.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.choice)===choice[step]))
    if(step!==3)return
    q('.wListen').textContent=playing?tr('Ⅱ Пауза','Ⅱ Pause'):tr('▶ Слушать','▶ Play')
-   q('.wCompare').textContent=bypass?tr('A/B · Оригинал','A/B · Original'):'A/B · Pulse'
+   q('.wCompare').textContent=bypass?tr('Оригинал','Original'):'Pulse'
    q('.wCompare').setAttribute('aria-pressed',bypass)
    root.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.clip===section))
    q('.wBars').classList.toggle('live',playing)
@@ -113,7 +113,7 @@ function createWizard(root,en,onClose,onSave){
          if(!v){msg.textContent=tr('Проверь код, например P3-1212.','Check the code, e.g. P3-1212.');return}
          choice=v;go(3)
        }
-       root.append(form)
+       root.append(form,el('small','',tr('Уже прошёл мастер на сайте? Введи код пресета или просто нажми «Дальше».','Already used the website? Enter your preset code or just tap Next.')))
      }
      if(step===3){
        const bars=el('div','wBars')
@@ -131,7 +131,7 @@ function createWizard(root,en,onClose,onSave){
        const row=el('label','wVolume',tr('Громкость','Volume')),range=el('input','')
        range.type='range';range.min=0;range.max=100;range.value=volume
        range.oninput=()=>{volume=+range.value;updateAudio()}
-       row.append(range);root.append(bars,clips,controls,row,el('small','',tr('A/B меняет только прослушивание. Сохраняется вариант Pulse.','A/B affects preview only. The Pulse version is saved.')))
+       row.append(range);root.append(bars,clips,controls,row,el('small','',tr('Нажми Pulse или «Оригинал», чтобы сравнить. Сохранится звук Pulse.','Tap Pulse or Original to compare. The Pulse version is saved.')))
      }
    }else{
      const label=el('div','wResult')

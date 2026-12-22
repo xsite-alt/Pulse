@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Pulse</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="skin.css"></head><body>
-<header><img src="icon.png" width="32"><strong>Pulse</strong><div class="flex"></div>
+<header><svg class="pulseMark" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" aria-hidden="true"><path d="M3 14v4M9.5 9v14M16 4v24M22.5 10v12M29 14v4"/></svg><strong>Pulse</strong><div class="flex"></div>
 <button id="clock" hidden></button><button id="desk" title="Открыть микшер в отдельном окне" data-icon="desk"></button><button hidden id="busInfo"></button><span id="peak" hidden></span><button id="mini" data-icon="mini" title="Компактный режим"></button><button id="theme" title="Сменить тему" data-icon="sun"></button><button id="settings" title="Настройки" data-icon="gear"></button><button id="history" hidden>↶</button></header>
 <dialog id="manager"><div class="row"><b id="managerTitle"></b><button id="dismiss">✕</button></div><div id="entries"></div>
 <div class="row"><input maxlength="26" id="entryName"><button id="record"></button></div>
@@ -34,7 +34,12 @@
 <div class="row"><input id="presetName" maxlength="26" placeholder="Название пресета"><button id="storeEQ">Сохранить</button></div>
 <div class="row"><select id="myEQ"></select><button id="applyEQ">Применить</button><button id="removeEQ">Удалить</button></div>
 </article></main>
-<aside hidden><div class="seg"><button id="prefsAudio" class="selected">Управление</button><button id="prefsStyle">Оформление</button></div>
+<aside hidden><div class="seg"><button id="prefsAudio" class="selected">Управление</button><button id="prefsStyle">Оформление</button><button id="prefsSite">Сайт</button></div>
+<div id="siteSettings" hidden>
+<b id="ruleSite"></b><label>При открытии Pulse<select id="recall"><option value="tab">Только вкладка</option><option value="last">Последний %</option><option value="profile">Профиль</option></select></label>
+<small id="ruleHelp"></small>
+<label>Фоновая музыка<select id="backgroundMix"><option value="0">Выкл.</option><option>15%</option><option>30%</option><option>50%</option><option>70%</option></select></label>
+<small id="mixHelp"></small></div>
 <div id="audioSettings">
 <label>Умная шкала<select id="smart"><option value="true">Включена</option><option value="false">Выключена</option></select></label>
 <label>Плавное выключение<select id="fade"><option value="0">0 ms</option><option value="200">200 ms</option><option value="400">400 ms</option><option value="800">800 ms</option><option value="1500">1500 ms</option></select></label>
@@ -43,7 +48,7 @@
 <label>Шаг кнопок и колеса<select id="step"><option>1</option><option>2</option><option>5</option><option>10</option><option>25</option></select></label>
 <label>Ограничитель пиков<select id="limit"><option value="on">Включён</option><option value="boost">Выше 100%</option><option value="off">Выключен</option></select></label>
 <small>Игровой режим приглушает эту вкладку. Указан процент от выбранной громкости.</small>
-</div><div id="styleSettings" hidden><label>Оформление<select id="appearance"><option value="dark">Тёмное</option><option value="light">Светлое</option><option value="auto">Системное</option><option value="midnight">Midnight</option><option value="graphite">Graphite</option><option value="arctic">Arctic</option><option value="lavender">Lavender</option><option value="oled">OLED</option></select></label>
+</div><div id="styleSettings" hidden><label>Оформление<select id="appearance"><option value="dark">Тёмное</option><option value="light">Светлое</option><option value="auto">Системное</option><option value="carbon">Carbon</option><option value="silver">Silver</option><option value="frost">Frost</option><option value="midnight">Midnight</option><option value="graphite">Graphite</option><option value="arctic">Arctic</option><option value="lavender">Lavender</option><option value="oled">OLED</option></select></label>
 <label>Акцент<select id="accent"><option value="blue">Голубой</option><option value="purple">Фиолетовый</option><option value="mint">Мятный</option><option value="silver">Серебристый</option><option value="custom">Свой</option></select></label>
 <label>Визуализация<select id="visual"><option value="wave">Волна</option><option value="bars">Спектр</option><option value="dots">Частицы</option><option value="line">Минимализм</option><option value="off">Выключена</option></select></label>
 <label>Эко-режим<select id="eco"><option value="false">Выключен</option><option value="true">Включён</option></select></label>
@@ -51,5 +56,5 @@
 </div><small>Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.</small>
 <details><summary>Профили сайтов</summary><div id="profiles"></div></details>
 <p>Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.</p>
-<button id="setupSound"></button><button id="personalize">Настроить панель и перенести данные ↗</button><footer><span>Pulse 3.0</span><button id="openChrome">Расширения ↗</button><button id="reload">Перезапустить</button></footer></aside>
+<button id="setupSound"></button><button id="personalize">Настроить панель и перенести данные ↗</button><footer><span>Pulse 3.5</span><button id="openChrome">Расширения ↗</button><button id="reload">Перезапустить</button></footer></aside>
 <script src="common.js"></script><script src="personal.js"></script><script src="extras.js"></script><script src="visual.js"></script><script src="ui13.js"></script><script src="design.js"></script><script src="pro.js"></script><script src="popup.js"></script></body></html>

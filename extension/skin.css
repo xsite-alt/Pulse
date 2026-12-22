@@ -51,3 +51,48 @@ body:has(#fx:not([hidden])) .hero{padding-block:6px}
 #invite #skipWizard{font-size:18px;padding:5px 14px}
 .mini #invite{display:none}
 body:has(#invite:not([hidden])) #mix{max-height:121px}
+
+/* 3.3 · Fixed targets and adaptive surfaces. */
+:root[data-skin=carbon]{--bg:#101113;--panel:#1b1d21;--ink:#f6f7f9;--dim:#acb1bd;--line:#30343b;--accent:#a6d6ff;--tint:#283748}
+:root[data-skin=silver]{--bg:#1b2028;--panel:#2b323d;--ink:#f6f8fc;--dim:#bdc7d6;--line:#444e5e;--accent:#e0ebfa;--tint:#424e60}
+:root[data-skin=frost]{--bg:#e9eff6;--panel:#fcfdff;--ink:#15263a;--dim:#49617c;--line:#d3deeb;--accent:#095aba;--tint:#dbeaff}
+:root[data-skin=midnight]{--bg:#0a1020;--panel:#131e36;--accent:#a0bfff;--line:#2a3958}
+body:has(.hero){user-select:none}
+input,textarea,#error,#feedback{user-select:text}
+.pulseMark{color:var(--accent);flex:none}
+.hero>.row:first-child{height:30px;gap:5px}
+#save,#reset{width:30px;height:30px;flex:none;margin:0;padding:5px}
+#save.matched svg{fill:currentColor}
+#profile button{width:119px;height:25px;display:block;text-align:center;text-overflow:ellipsis;font-size:11px;padding:4px 6px}
+#profile .matched{background:transparent;color:var(--dim)}
+#site{overflow:hidden;text-overflow:ellipsis}
+:root:not(.eco) .ticks button:active,.ticks button:active{transform:translateX(-50%)}
+.ticks button{min-width:36px;touch-action:manipulation}
+#minus,#plus,#curve{touch-action:none}
+body:has(.hero) :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body:has(.hero) input[type=range]:focus-visible{outline:0;box-shadow:0 0 0 2px var(--tint)}
+#profiles{max-height:85px;scrollbar-width:thin}
+#profiles .saved{margin:2px 0;min-height:34px}
+#manager #entries{max-height:196px;scrollbar-width:thin}
+#manager #entries>button{background:var(--tint);color:var(--accent);border-radius:11px}
+#correction{position:relative;min-width:69px;text-align:center;line-height:24px;font-variant-numeric:tabular-nums}
+#correction:after{content:'';position:absolute;bottom:0;left:50%;height:3px;width:var(--gain,0%);background:currentColor;border-radius:3px}
+#correction.cut:after{left:auto;right:50%}
+#compare,.bypass #compare{flex:0 0 71px;padding-inline:2px;font-size:11px}
+.modes13 #game svg,.modes13 #stable svg{display:none}
+.mini .hero{position:relative;padding:8px 13px 11px}
+.mini #reset{position:absolute;right:9px;top:7px}
+.mini .hero>.row:first-child{padding-right:32px}
+.mini #num{font-size:36px}
+.mini .volume{padding:1px 0}
+.mini header{margin:0 1px 6px}
+.mini header strong{font-size:17px}
+.mini .pulseMark{width:24px;height:24px}
+.mini #mini{order:3}
+#curve text{pointer-events:none}
+#siteSettings{padding:14px;border-radius:19px;background:var(--panel)}
+#siteSettings b{display:block;color:var(--accent);margin:0 6px 8px}
+#siteSettings label{padding:9px 5px;justify-content:space-between}
+#siteSettings small{color:var(--dim);line-height:1.45;padding:6px}
+#siteSettings select{max-width:160px}
+#actual.reduced{color:var(--accent);font-weight:600}

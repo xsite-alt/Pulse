@@ -16,10 +16,10 @@ function wave(){
  function paint(now){
    if(version!==stamp)return
    if(motion)frame=requestAnimationFrame(paint)
-   if(motion&&now-last<(connected?32:66))return
+   if(motion&&now-last<(connected?40:80))return
    last=now
    if(motion&&connected&&now>next&&!pending){
-     next=now+125;pending=true
+     next=now+150;pending=true
      chrome.runtime.sendMessage({to:'audio',op:'levels',id:tab.id}).then(d=>{
        if(Array.isArray(d))data=d
      }).catch(()=>{}).finally(()=>pending=false)
@@ -35,17 +35,22 @@ function wave(){
        g.beginPath();g.roundRect(12+i*12.5,42-h/2,6,h,3);g.fill()
      }
    }else if(kind==='dots'){
-     for(let i=0;i<108;i++){
-       const x=(i*73+t*22)%680,y=42+Math.sin(x*.017+t+i*.19)*(12+power*16)+Math.cos(i*8)*10
-       g.globalAlpha=.35+(i%5)*.15;g.beginPath();g.arc(x,y,1.4+i%3,0,7);g.fill()
+     for(let i=0;i<126;i++){
+       const x=(i*83+t*(10+i%4*3))%680,u=x/680,layer=i%3
+       const envelope=Math.sin(Math.PI*u)
+       const y=42+envelope*(Math.sin(10*u-t+layer*.8)*(9+power*13)+Math.cos(i*17+t*.8)*(4+layer*3))
+       g.globalAlpha=.33+.24*layer;g.beginPath();g.arc(x,y,1.2+layer*.75,0,7);g.fill()
      }
    }else{
-     const count=kind==='line'?1:11
+     const count=kind==='line'?1:8
      for(let i=0;i<count;i++){
-       g.globalAlpha=count===1?1:.25+i*.06;g.lineWidth=count===1?3:1.7;g.beginPath()
+       const phase=i*.29
+       g.globalAlpha=count===1?1:.22+i*.088;g.lineWidth=count===1?3:1.65;g.beginPath()
        for(let x=0;x<=680;x+=5){
-         const u=x/680
-         g.lineTo(x,42+Math.sin(u*Math.PI)*(Math.sin(13*u-t+i*.3)*Math.cos(5*u+t*.5+i*.1)*(16+power*12+(data[Math.floor(u*32)]||0)*.09)+(i-count/2)*2.4))
+         const u=x/680,a=Math.sin(Math.PI*u)
+         const ripple=Math.sin(11*u-t*1.4+phase)*Math.cos(4*u+t*.74-phase*.5)
+         const level=(data[Math.min(30,Math.floor(u*31))]||0)/255
+         g.lineTo(x,42+a*(ripple*(17+power*9)+(i-(count-1)/2)*2+level*4))
        }
        g.stroke()
      }
