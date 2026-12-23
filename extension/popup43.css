@@ -35,3 +35,18 @@ aside .seg button{padding-inline:4px}
 #sound #myEQ+.picker{flex-basis:80px}
 #scale43{width:100%}
 #compare:disabled[aria-pressed=true]{opacity:1}
+#switch46,#rooms{display:flex;gap:4px}
+#switch46{padding:3px;background:var(--bg);border-radius:13px}
+#switch46 button,#rooms button{flex:1;padding:6px 2px;font-size:12px;border-radius:10px;color:var(--dim)}
+#switch46 [aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px #0001}
+#rooms{margin:8px 0 4px}
+#rooms button{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent)}
+#rooms [aria-pressed=true]{background:var(--accent);color:var(--bg)}
+#cinema label{display:grid;grid-template-columns:18px 102px minmax(0,1fr) 38px;align-items:center;font-size:13px;gap:8px;height:37px}
+#cinema svg,#cinema output{color:var(--accent);font-variant-numeric:tabular-nums;text-align:right;width:100%}
+#cinema input{width:100%;min-width:0}
+#cinema label:has(:disabled){opacity:.45}
+#fxHelp{font-size:12px}
+#fxRows label{min-height:29px}
+
+html:not(.mini) body:has(#fx:not([hidden])) #fx{max-height:242px}

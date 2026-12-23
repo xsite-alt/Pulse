@@ -26,7 +26,8 @@ function setupFX(){
    el.ondblclick=()=>{el.value=0;el.oninput()}
    $('#fxRows').append(row)
  })
- $('#fxReset').onclick=()=>change({fx:initial().fx,mode:s.mode==='night'?'custom':s.mode})
+ setupCinema()
+ $('#fxReset').onclick=()=>!$('#cinema').hidden?change({dialog:0,space:0}):change({fx:initial().fx,mode:s.mode==='night'?'custom':s.mode})
 }
 function drawFX(){
  const fx=s.fx||initial().fx
@@ -35,9 +36,10 @@ function drawFX(){
    fill(el,n);el.nextElementSibling.textContent=n+'%'
    el.disabled=i===2&&!!s.mono
  })
- $('#fxHelp').textContent=s.bypass?tr('Нажми «Чистый звук» для возврата','Tap Clean audio to restore'):s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Нажми Pulse для сравнения','Tap Pulse to compare')
+ $('#fxHelp').textContent=s.bypass?tr('Нажми «Чистый звук» для возврата','Tap Clean audio to restore'):s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Сравни с чистым звуком','Compare with clean audio')
  $('#fxReset').disabled=!fx.some(Boolean)&&s.mode!=='night'
- $('[data-tab=fx]').classList.toggle('lit',fx.some(Boolean)&&!s.bypass)
+ $('[data-tab=fx]').classList.toggle('lit',(fx.some(Boolean)||!!s.dialog||!!s.space)&&!s.bypass)
+ drawCinema()
 }
 let lastMove=0
 function animateDigits(input,value){
@@ -71,4 +73,55 @@ function bindStep(el,dir){
  el.onclick=e=>{if(!repeated||!e.detail)step();repeated=false}
  window.addEventListener('blur',end)
  document.addEventListener('visibilitychange',end)
+}
+
+function setupCinema(){
+ const switcher=document.createElement('div'),box=document.createElement('div')
+ switcher.id='switch46';box.id='cinema'
+ const general=button(tr('Основные','General'),()=>select(false))
+ const film=button(tr('Кино','Cinema'),()=>select(true))
+ switcher.append(general,film)
+ $('#fxRows').before(switcher)
+ $('#fxRows').after(box)
+ function select(on){
+   box.hidden=!on;$('#fxRows').hidden=on
+   general.setAttribute('aria-pressed',!on);film.setAttribute('aria-pressed',on)
+   drawCinema()
+ }
+ const presets=document.createElement('div')
+ presets.id='rooms'
+ for(const [ru,en,dialog,space] of [['Речь','Speech',75,0],['Кинозал','Theater',45,55],['Погружение','Immersive',20,90]]){
+   const b=button(tr(ru,en),()=>change({dialog,space,...(space?{mono:false}:{})}))
+   b.dataset.dialog=dialog;b.dataset.space=space
+   presets.append(b)
+ }
+ box.append(presets)
+ for(const [key,ru,en,path] of [
+   ['dialog','Диалоги','Dialogue','M5 4h14q2 0 2 2v9q0 2-2 2h-8l-5 4v-4H5q-2 0-2-2V6q0-2 2-2M8 10v2m4-5v7m4-5v3'],
+   ['space','Пространство','Space','M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5q-2 0-2-2ZM21 13h-4v7h2q2 0 2-2Z']
+ ]){
+   const row=document.createElement('label')
+   icons[key]=path
+   row.innerHTML=svg(key)+'<span></span><input type="range" min="0" max="100"><output></output>'
+   row.querySelector('span').textContent=tr(ru,en)
+   const input=row.querySelector('input')
+   input.id=key;input.setAttribute('aria-label',tr(ru,en))
+   input.oninput=()=>change({[key]:+input.value})
+   input.ondblclick=()=>change({[key]:0})
+   box.append(row)
+ }
+ select(true)
+}
+function drawCinema(){
+ const on=!$('#cinema').hidden
+ for(const key of ['dialog','space']){
+   const input=$('#'+key),value=s[key]||0
+   fill(input,value);input.nextElementSibling.textContent=value+'%'
+ }
+ $('#space').disabled=!!s.mono
+ $$('#rooms button').forEach(b=>b.setAttribute('aria-pressed',!s.bypass&&+b.dataset.dialog===s.dialog&&+b.dataset.space===s.space&&(!s.space||!s.mono)))
+ if(on){
+   $('#fxReset').disabled=!s.dialog&&!s.space
+   $('#fxHelp').textContent=s.bypass?tr('«Чистый звук» вернёт эффекты','Tap Clean audio to restore effects'):s.mono?tr('Для пространства отключи моно','Turn off mono for spatial audio'):tr('Для наушников · Сравни с чистым звуком','Headphones · Compare with clean audio')
+ }
 }

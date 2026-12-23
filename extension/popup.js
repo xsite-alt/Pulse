@@ -65,7 +65,7 @@ function draw(){
  $('#compare').setAttribute('aria-pressed',!!s.bypass)
  $('#compare').textContent=tr('Чистый звук','Clean audio')
  $('#compare').title=s.bypass?tr('Вернуть эффекты Pulse','Restore Pulse effects'):tr('Сравнить без эффектов, моно и баланса','Compare without effects, mono or balance')
- $('#compare').disabled=!s.bypass&&!s.mono&&!s.stable&&!s.balance&&!(s.fx||[]).some(Boolean)&&!s.eq.some(Boolean)&&s.mode!=='night'
+ $('#compare').disabled=!s.bypass&&!s.dialog&&!s.space&&!s.mono&&!s.stable&&!s.balance&&!(s.fx||[]).some(Boolean)&&!s.eq.some(Boolean)&&s.mode!=='night'
  const plain=$('#compare').disabled||s.bypass
  $('#compare').setAttribute('aria-pressed',plain)
  $('#compare').title=plain?tr('Без эффектов. Выбери пресет или включи обработку.','No effects. Choose a preset or turn processing on.'):tr('Слушать без эффектов','Bypass effects')
@@ -92,7 +92,7 @@ function draw(){
    fill(el,s.eq[i]);el.previousElementSibling.textContent=(s.eq[i]>0?'+':'')+s.eq[i]
  })
  const base=profiles[site],pr=base?.variants?.[base.last]||base
- const same=pr&&String(pr.fx||initial().fx)===String(s.fx||initial().fx)&&s.amount===(pr.amount??100)&&s.kind===(pr.kind||"auto")&&s.speed===(pr.speed||"normal")&&!!s.mono===!!pr.mono&&(!pr.stable||(pr.strength||2)===(s.strength||2))&&!!pr.stable===!!s.stable&&(pr.balance||0)===(s.balance||0)&&pr.vol===s.vol&&pr.mode===s.mode&&String(pr.eq)===String(s.eq)
+ const same=pr&&(pr.dialog||0)===(s.dialog||0)&&(pr.space||0)===(s.space||0)&&String(pr.fx||initial().fx)===String(s.fx||initial().fx)&&s.amount===(pr.amount??100)&&s.kind===(pr.kind||"auto")&&s.speed===(pr.speed||"normal")&&!!s.mono===!!pr.mono&&(!pr.stable||(pr.strength||2)===(s.strength||2))&&!!pr.stable===!!s.stable&&(pr.balance||0)===(s.balance||0)&&pr.vol===s.vol&&pr.mode===s.mode&&String(pr.eq)===String(s.eq)
  $('#save').classList.toggle('matched',!!same)
  $('#save').title=tr('Профили сайта','Site profiles')
  $('#profile').hidden=!pr
@@ -149,7 +149,7 @@ async function change(patch,stop=false){
  if(patch.mode==='night'&&!patch.fx)patch={...patch,fx:[...(s.fx||initial().fx).slice(0,4),100]}
  if(s.mode==='night'&&patch.mode&&patch.mode!=='night'&&!patch.fx)patch={...patch,fx:[...(s.fx||initial().fx).slice(0,4),0]}
  s={...s,...patch}
- if(['fx','amount','kind','speed','mono','stable','strength','balance','eq','mode'].some(k=>k in patch)&&!('bypass'in patch))s.bypass=false
+ if(['dialog','space','fx','amount','kind','speed','mono','stable','strength','balance','eq','mode'].some(k=>k in patch)&&!('bypass'in patch))s.bypass=false
  s.lastPositive=patch.vol>0?patch.vol:(patch.lastPositive||last)
  s.vol=clamp(s.vol,maxHere())
  draw()
@@ -381,7 +381,7 @@ function renderStars(){
  row.replaceChildren()
  for(const key of personal.stars){
    const eq=presets[key]||extraEQ[key]
-   const patch=key.startsWith('@')?library[key.slice(1)]:eq&&{mode:key,eq}
+   const patch=key.startsWith('@')?toneOf(library[key.slice(1)]):eq&&{mode:key,eq}
    if(!patch)continue
    const b=button('★ '+titleOf(key,prefs.lang),()=>change({amount:100,...patch}))
    b.title=titleOf(key,prefs.lang)
@@ -467,7 +467,7 @@ async function init(){
  const parts={visual:$('canvas'),volume:$('#scale43'),modes:$('.modes13')}
  for(const k of personal.order||Object.keys(parts))$('.hero').append(parts[k])
  for(const key of personal.stars){
-   const p=key.startsWith('@')?library[key.slice(1)]:{mode:key,eq:presets[key]||extraEQ[key]}
+   const p=key.startsWith('@')?toneOf(library[key.slice(1)]):{mode:key,eq:presets[key]||extraEQ[key]}
    if(!p?.eq)continue
    const b=button(titleOf(key,prefs.lang),()=>change({amount:100,...p}))
    b.dataset.mode=key;b.title=b.textContent;$('#quick43').append(b)

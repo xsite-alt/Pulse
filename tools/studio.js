@@ -2,10 +2,12 @@ let studio,playing=false,bypass=false,customURL='',frame28=0,starting=false
 const fileAudio=new Audio()
 fileAudio.loop=true
 const fxNames=english?['Voice clarity','Bass','Stereo width','Soft highs','Night mode']:['Чёткость речи','Бас','Ширина стерео','Мягкие ВЧ','Ночной режим']
+fxNames.push(...(english?['Dialogue','Headphone space']:['Диалоги','Пространство']))
 function currentTone(){
+ const values=Array.from($('rack').querySelectorAll('input'),x=>+x.value)
  const idx=[...$('kinds').children].findIndex(b=>b.getAttribute('aria-pressed')==='true')
  return {mode:'custom',amount:100,eq:Array.from($('eqDemo').children,x=>+x.value),
-   fx:Array.from($('rack').querySelectorAll('input'),x=>+x.value),
+   fx:values.slice(0,5),dialog:values[5],space:values[6],
    stable:$('normalize').getAttribute('aria-pressed')==='true',kind:['auto','music','speech'][idx]||'auto',speed:'normal',strength:2}
 }
 fxNames.forEach((name,i)=>{
@@ -67,7 +69,7 @@ function applyStudio(){
  const dim=$('focusDemo').getAttribute('aria-pressed')==='true'
  stems[0].gain.gain.setTargetAtTime(customURL?0:bus*+$('melody').value/100*(dim?.3:1),ctx.currentTime,dim?.06:.18)
  set(stems[1].gain.gain,customURL||$('solo').getAttribute('aria-pressed')==='true'?0:bus*+$('beat').value/100)
- rack.apply(tone.fx)
+ rack.apply(tone.fx,tone.dialog,tone.space)
  bands.forEach((f,i)=>set(f.gain,tone.eq[i]))
  set(dry.gain,bypass?1:0);set(wet.gain,bypass?0:1)
  const nightAmount=tone.fx[4]

@@ -41,7 +41,9 @@ function validateSnapshot(raw){
    if(!int(amount,0,100)||!['auto','music','speech'].includes(kind)||!['fast','normal','slow'].includes(speed))bad()
    const fx=v.fx??[0,0,0,0,0]
    if(!Array.isArray(fx)||fx.length!==5||!fx.every(n=>int(n,0,100)))bad()
-   return {fx,amount,kind,speed,mono:!!v.mono,eq:v.eq,balance:v.balance??0,strength:v.strength??2,stable:v.stable??false,mode:v.mode}
+   const {dialog=0,space=0}=v
+   if(!int(dialog,0,100)||!int(space,0,100))bad()
+   return {dialog,space,fx,amount,kind,speed,mono:!!v.mono,eq:v.eq,balance:v.balance??0,strength:v.strength??2,stable:v.stable??false,mode:v.mode}
  }
  const library=map(raw.library,validName,audioEntry)
  const profiles=map(raw.profiles,domain,v=>{

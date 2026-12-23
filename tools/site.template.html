@@ -199,15 +199,15 @@ main>header{position:sticky;z-index:10;top:10px;margin:14px auto 0;padding:9px 1
 .steps img{display:block;max-width:100%;height:auto;margin:15px 0;border-radius:10px}.steps>div{min-width:0;overflow-wrap:anywhere}#install .keep{background:var(--tint);padding:16px;border-radius:14px;margin:24px 0;font-size:14px}#install details{padding:12px 0;border-top:1px solid var(--border);font-size:14px}#install summary{cursor:pointer;font-weight:600}</style>
 <main>
 <header><a href="#home" id="top"><img id="logo" alt="">Pulse</a>
-<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 4.3</a></div>
+<div class="switch"><a href="#home" id="overview">Главная</a><a id="update" href="#update">Обновиться до 4.6</a></div>
 <div class="actions"><button id="lang">EN</button><a href="https://github.com/xsite-alt/Pulse" target="_blank" rel="noopener">GitHub ↗︎</a><button id="theme" aria-label="Светлая тема" title="Сменить тему">☼</button></div></header>
 <section id="home">
 <div id="splash">
 <div class="art"><svg id="ribbon" viewBox="0 0 1500 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="silk"><stop stop-color="#628fff" stop-opacity="0"/><stop offset=".32" stop-color="#6dbeff"/><stop offset=".6" stop-color="#70e6ff"/><stop offset=".84" stop-color="#ac8bff"/><stop offset="1" stop-color="#986eff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#silk)"></g></svg></div>
-<div class="intro"><span class="eyebrow">Pulse 4.3 для Chrome</span>
+<div class="intro"><span class="eyebrow">Pulse 4.6 для Chrome</span>
 <h1>Каждой вкладке<br><span>свой звук.</span></h1>
 <p>Настрой музыку, стрим и видео отдельно. Сохрани их громкость в сцену и возвращай весь микс одним нажатием.</p>
-<div class="buttons introButtons"><button id="startSetup">Подобрать звук</button><a id="download" class="primary" href="ZIP_URL" download="Pulse-4.3.zip">Скачать Pulse 4.3 <span>↓</span></a><a href="#features">▶ Послушать демо</a></div>
+<div class="buttons introButtons"><button id="startSetup">Подобрать звук</button><a id="download" class="primary" href="ZIP_URL" download="Pulse-4.6.zip">Скачать Pulse 4.6 <span>↓</span></a><a href="#features">▶ Послушать демо</a></div>
 <small>Бесплатно · Без рекламы · Открытый код · Chrome 116+ на ПК</small></div>
 <div id="demo"><div class="row"><b id="service">YouTube</b><span>Демо микшера</span></div>
 <div class="row"><button id="minus" aria-label="Тише">−</button><output>100<span>%</span></output><button id="plus" aria-label="Громче">+</button></div>
@@ -219,12 +219,12 @@ main>header{position:sticky;z-index:10;top:10px;margin:14px auto 0;padding:9px 1
 STUDIO_HTML
 <dialog id="soundSetup"><div id="wizard"></div></dialog>
 <div id="finish"><img alt="" width="56" height="56"><h2>Понравилось? Скачивай Pulse.</h2><p>Открой первый ролик и настрой звук под себя.</p>
-<a class="primary" id="get" download="Pulse-4.3.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 4.3 →</a></div>
-<div id="install"><h2>Как установить Pulse</h2><div class="steps"><div><b>01　Скачай и распакуй</b><img loading="lazy" src="assets/get.png" alt="01　Скачай и распакуй"><p>Нажми «Скачать Pulse 4.3». Открой загрузки Chrome (Ctrl + J) и покажи ZIP в папке. В Windows нажми на архив правой кнопкой → «Извлечь все». Выбери постоянное место, например «Документы».</p></div><div><b>02　Открой расширения</b><img loading="lazy" src="assets/mode.png" alt="02　Открой расширения"><p>В Chrome нажми Ctrl + L, вставь chrome://extensions и нажми Enter. Справа вверху включи «Режим разработчика».</p><button id="quickOpen" hidden>Открыть расширения</button> <button id="copy">Скопировать адрес</button></div><div><b>03　Подключи Pulse</b><img loading="lazy" src="assets/load.png" alt="03　Подключи Pulse"><p>Слева вверху нажми «Загрузить распакованное расширение». Выбери папку Pulse, в которой виден manifest.json. Нажми на пазл рядом с адресной строкой и закрепи Pulse кнопкой с булавкой.</p></div></div><p class="keep">Не удаляй и не переноси папку Pulse. Без неё расширение перестанет работать. Если папка пропала, верни её или распакуй ZIP по прежнему пути. Нажми круглую стрелку на карточке Pulse в chrome://extensions. Если карточки нет, повтори шаг 3.</p><h2>Частые проблемы</h2><details><summary>Pulse не появился</summary><p>Проверь карточку на chrome://extensions. Если её нет, повтори шаг 3. В архиве всего проекта с GitHub нужна папка extension.</p></details><details><summary>Не видно значка</summary><p>Включи Pulse на карточке расширения. Нажми на пазл в Chrome и на булавку рядом с Pulse.</p></details><details><summary>Chrome предупреждает о режиме разработчика</summary><p>Так Chrome предупреждает о ручной установке. Проверь источник архива. Если установку запретил администратор, обратись к нему.</p></details><details><summary>После перезапуска сбросилась громкость</summary><p>Проверь профиль Chrome. В Pulse открой «Настройки → Сайт» и выбери «Последний %» или сохрани профиль кнопкой закладки и выбери «Профиль». Открой Pulse один раз в новой вкладке. Если пропали и темы, проверь, что не удалял расширение. Восстанови настройки из JSON, если сохранил копию. Правила сайтов создай заново.</p></details></div></section>
+<a class="primary" id="get" download="Pulse-4.6.zip">Скачать для Chrome <span>↓</span></a><a href="#update">Уже есть Pulse? Обновиться до 4.6 →</a></div>
+<div id="install"><h2>Как установить Pulse</h2><div class="steps"><div><b>01　Скачай и распакуй</b><img loading="lazy" src="assets/get.png" alt="01　Скачай и распакуй"><p>Нажми «Скачать Pulse 4.6». Открой загрузки Chrome (Ctrl + J) и покажи ZIP в папке. В Windows нажми на архив правой кнопкой → «Извлечь все». Выбери постоянное место, например «Документы».</p></div><div><b>02　Открой расширения</b><img loading="lazy" src="assets/mode.png" alt="02　Открой расширения"><p>В Chrome нажми Ctrl + L, вставь chrome://extensions и нажми Enter. Справа вверху включи «Режим разработчика».</p><button id="quickOpen" hidden>Открыть расширения</button> <button id="copy">Скопировать адрес</button></div><div><b>03　Подключи Pulse</b><img loading="lazy" src="assets/load.png" alt="03　Подключи Pulse"><p>Слева вверху нажми «Загрузить распакованное расширение». Выбери папку Pulse, в которой виден manifest.json. Нажми на пазл рядом с адресной строкой и закрепи Pulse кнопкой с булавкой.</p></div></div><p class="keep">Не удаляй и не переноси папку Pulse. Без неё расширение перестанет работать. Если папка пропала, верни её или распакуй ZIP по прежнему пути. Нажми круглую стрелку на карточке Pulse в chrome://extensions. Если карточки нет, повтори шаг 3.</p><h2>Частые проблемы</h2><details><summary>Pulse не появился</summary><p>Проверь карточку на chrome://extensions. Если её нет, повтори шаг 3. В архиве всего проекта с GitHub нужна папка extension.</p></details><details><summary>Не видно значка</summary><p>Включи Pulse на карточке расширения. Нажми на пазл в Chrome и на булавку рядом с Pulse.</p></details><details><summary>Chrome предупреждает о режиме разработчика</summary><p>Так Chrome предупреждает о ручной установке. Проверь источник архива. Если установку запретил администратор, обратись к нему.</p></details><details><summary>После перезапуска сбросилась громкость</summary><p>Проверь профиль Chrome. В Pulse открой «Настройки → Сайт» и выбери «Последний %» или сохрани профиль кнопкой закладки и выбери «Профиль». Открой Pulse один раз в новой вкладке. Если пропали и темы, проверь, что не удалял расширение. Восстанови настройки из JSON, если сохранил копию. Правила сайтов создай заново.</p></details></div></section>
 <section id="updater" hidden>
-<aside><span>Обновление для Chrome</span><h1>Pulse 4.3</h1>
+<aside><span>Обновление для Chrome</span><h1>Pulse 4.6</h1>
 <svg viewBox="0 0 360 130" fill="none" aria-hidden="true"><defs><linearGradient id="g"><stop stop-color="#6399ff"/><stop offset=".48" stop-color="#96e5ff"/><stop offset="1" stop-color="#a299ff"/></linearGradient></defs><g id="lines" stroke="url(#g)"></g></svg>
-<h3>Что нового в 4.3</h3><ul><li>Выбери шкалу громкости.</li><li>Настрой ширину панели.</li><li>Сравни 12 тем в галерее.</li></ul></aside>
+<h3>Что нового в 4.6</h3><ul><li>Выровняй громкость разных роликов.</li><li>Сделай диалоги разборчивее.</li><li>Попробуй «Кинозал» в наушниках.</li></ul></aside>
 <article><nav><span>01　Папка</span><span>02　Проверка</span><span>03　Готово</span></nav>
 <button id="detect">Проверить версию расширения</button><small id="detected" role="status"></small><h2 id="heading"></h2><p id="message" role="status"></p>
 <div id="info"></div>
@@ -275,11 +275,11 @@ function screen(step,title,msg,rows,label,note){
 function start(error){
  original=null
  prepareBackup(null)
- screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','4.3.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
+ screen(0,error?'Проверь папку':'Выбери папку Pulse',error||'Укажи папку установленного расширения. Сначала проверим версию и состав файлов.',[['Установлено','После проверки'],['Доступно','4.6.0']],error?'Выбрать ещё раз':'Выбрать папку Pulse','До подтверждения установки файлы останутся без изменений.')
 }
 function done(clean){
  original=null
- screen(2,clean?'Файлы Pulse 4.3 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','4.3.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
+ screen(2,clean?'Файлы Pulse 4.6 целы':'Файлы обновлены',clean?'Переустановка не требуется. Если Chrome показывает старую версию, проверь путь и перезагрузи Pulse.':'Открой chrome://extensions и нажми круглую стрелку на карточке Pulse. Повторно загружать папку не нужно.',[['Папка',folder.name],['Версия на диске','4.6.0'],['Проверено',names.length+' из '+names.length]],'Скопировать chrome://extensions','Вставь адрес в строку Chrome. Перезагрузка остановит текущую обработку звука. Сохранённые профили останутся в браузере.')
  $('back').hidden=false
 }
 async function get(name){
@@ -302,7 +302,7 @@ async function selectFolder(){
  if(old){
    let m
    try{m=JSON.parse(new TextDecoder().decode(old))}catch{throw Error('Повреждён manifest.json. Проверь путь и распакуй ZIP в прежнюю папку.')}
-   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.[0-9]\.\d+|3\.[0-5]\.0|4\.[0-3]\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–4.3.0. Ничего не изменено.')
+   if(m.name!=='Pulse'||m.action?.default_popup!=='popup.html'||m.background?.service_worker!=='worker.js'||!/^(1\.[0-9]\.\d+|2\.[0-9]\.\d+|3\.[0-5]\.0|4\.[0-6]\.0)$/.test(m.version))throw Error('Нужна папка Pulse версий 1.0–4.6.0. Ничего не изменено.')
    version=m.version
  }else{
    for await(const item of folder.keys()){
@@ -319,8 +319,8 @@ async function selectFolder(){
  if(!missing.length&&!diff.length)return done(true)
  original=backup
  prepareBackup(original,version)
- const repair=!version||version==='4.3.0'
- screen(1,repair?'Восстановить Pulse?':'Обновить до 4.3?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','4.3.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 4.3','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
+ const repair=!version||version==='4.6.0'
+ screen(1,repair?'Восстановить Pulse?':'Обновить до 4.6?',version?'Проверь папку и версию перед записью.':'Старая версия не определена. Убедись, что выбрана прежняя папка Pulse.',[['Папка',folder.name],['Установлено',version||'Не найдено'],['Новая версия','4.6.0'],['Добавить / заменить',missing.length+' / '+diff.length]],repair?'Восстановить Pulse':'Установить 4.6','Локальные правки заменяемых файлов будут потеряны. Профили Chrome сохранятся.')
  $('files').textContent=[...missing.map(n=>'＋ '+n),...diff.map(n=>'↻ '+n)].join('\n')
  $('diff').hidden=false
 }
@@ -348,7 +348,7 @@ async function install(){
        else if(await get(name))await folder.removeEntry(name)
      }catch{failed=true}
    }
-   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 4.3 в прежнюю папку.':e.message+' Обновление не применено.')
+   throw Error(failed?'Не удалось восстановить все файлы. Распакуй ZIP версии 4.6 в прежнюю папку.':e.message+' Обновление не применено.')
  }finally{bar.hidden=true}
  done(false)
 }

@@ -21,8 +21,13 @@ function createPulseRack(ctx,source){
    split.connect(direct[i],i).connect(output,0,i)
    split.connect(cross[i],i).connect(output,0,1-i)
  }
+ const sum=ctx.createGain()
+ output.connect(sum)
+ let cinema
  let before=''
- function apply(fx){
+ function apply(fx,dialog=0,space=0){
+   if(!cinema&&(dialog||space))cinema=cinemaBus(ctx,output,sum)
+   cinema?.(dialog,space)
    const [clarity,bass,width,soft]=fx
    const key=fx.join()
    if(key===before)return
@@ -35,9 +40,53 @@ function createPulseRack(ctx,source){
      set(cross[i].gain,-width*.0035)
    }
  }
- return {output,apply}
+ return {output:sum,apply}
 }
 function nightParameters(amount){
  const n=amount/100
  return {threshold:-8-19*n,ratio:1+5*n,knee:3+7*n,attack:.003+n*.005,release:.18+.18*n}
+}
+
+// Parallel mid/side paths. The side path sums to zero when folded to mono.
+function cinemaBus(ctx,source,out){
+ const split=ctx.createChannelSplitter(2)
+ source.connect(split)
+ const gain=(v)=>{const node=ctx.createGain();node.gain.value=v;return node}
+ const mid=gain(.5),side=gain(.5)
+ split.connect(mid,0);split.connect(mid,1)
+ split.connect(side,0);split.connect(gain(-1),1).connect(side)
+ function filter(node,type,hz,q){
+   const f=ctx.createBiquadFilter()
+   f.type=type;f.frequency.value=hz;f.Q.value=q
+   return node.connect(f)
+ }
+ // Only the common part of the stereo mix gets the speech boost.
+ const speech=filter(filter(mid,'highpass',205,.68),'lowpass',5100,.7)
+ const presence=filter(speech,'peaking',1950,.85)
+ presence.gain.value=2.8
+ const focus=presence.connect(gain(0)),field=gain(0)
+ const pair=ctx.createChannelMerger(2)
+ for(let i=0;i<2;i++){
+   focus.connect(pair,0,i)
+   field.connect(gain(i?-1:1)).connect(pair,0,i)
+ }
+ pair.connect(out)
+ const air=filter(side,'highpass',155,.707)
+ air.connect(gain(.29)).connect(field)
+ function reflection(src,ms,level,cut){
+   const delay=ctx.createDelay(.08)
+   delay.delayTime.value=ms/1000
+   filter(src,'lowpass',cut,.67).connect(delay).connect(gain(level)).connect(field)
+ }
+ // Filtered crossfeed, then short wall reflections. No feedback loop.
+ reflection(side,.38,-.32,1000)
+ reflection(air,9,.25,6500)
+ reflection(air,17,-.18,4400)
+ reflection(air,29,.11,3200)
+ reflection(speech,14,.078,3400)
+ reflection(speech,24,-.07,2700)
+ return (dialog,space)=>{
+   focus.gain.setTargetAtTime(dialog*.008,ctx.currentTime,.025)
+   field.gain.setTargetAtTime(space*.01,ctx.currentTime,.035)
+ }
 }

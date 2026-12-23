@@ -1,8 +1,8 @@
 // Editor and local profile library. Names are displayed only through textContent.
 const goodName=n=>typeof n==='string'&&!!n.trim()&&n.length<=26&&!/[\x00-\x1f]/.test(n)&&!['__proto__','prototype','constructor'].includes(n)
 function toneOf(v){
- const {fx,amount,kind,speed,mono,strength,stable,balance,mode,eq}={...initial(),...v}
- return {fx:[...fx],amount,kind,speed,mono,strength,stable,balance,mode,eq:[...eq]}
+ const {dialog,space,fx,amount,kind,speed,mono,strength,stable,balance,mode,eq}={...initial(),...v}
+ return {dialog,space,fx:[...fx],amount,kind,speed,mono,strength,stable,balance,mode,eq:[...eq]}
 }
 const profileOf=v=>({...toneOf(v),vol:v.vol})
 const past=[]
@@ -10,7 +10,7 @@ let previousKey='',previousTime=0,undoing=false,point=-1
 function remember(patch){
  if(undoing||'until' in patch)return
  const key=Object.keys(patch).join(),now=performance.now()
- if(previousKey!==key||now-previousTime>420||!('fx'in patch||'eq'in patch||'vol'in patch||'balance'in patch||'amount'in patch)||'mode'in patch&&patch.mode!=='custom'){
+ if(previousKey!==key||now-previousTime>420||!('dialog'in patch||'space'in patch||'fx'in patch||'eq'in patch||'vol'in patch||'balance'in patch||'amount'in patch)||'mode'in patch&&patch.mode!=='custom'){
    past.push({...profileOf(s),mute:s.mute,game:s.game,bypass:s.bypass})
    if(past.length>20)past.shift()
  }
@@ -43,7 +43,7 @@ function setupPro(){
    try{await change(past.pop())}finally{undoing=false}
  }
  for(const [id,values,labels,title] of [
-   ['kind',['auto','music','speech'],tr(['Универсальный','Музыка','Речь'],['Universal','Music','Speech']),tr('Стабилизация','Stabilization')],
+   ['kind',['auto','music','speech'],tr(['Умный','Музыка','Речь'],['Smart','Music','Speech']),tr('Стабилизация','Stabilization')],
    ['speed',['slow','normal','fast'],tr(['Плавно','Обычно','Быстро'],['Slow','Normal','Fast']),tr('Скорость реакции','Response speed')]
  ]){
    const el=$('#'+id)

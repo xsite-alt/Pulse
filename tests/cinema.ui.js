@@ -1,0 +1,42 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs')
+;(async()=>{
+const b=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-gpu']})
+const p=await b.newPage({viewport:{width:1240,height:940}})
+p.on("pageerror",e=>{process.exitCode=1;console.error(e)});p.setDefaultTimeout(3500)
+await p.addInitScript(()=>{
+ const storage=store=>({get:async keys=>Object.fromEntries((typeof keys==='string'?[keys]:keys).filter(k=>store.getItem(k)).map(k=>[k,JSON.parse(store.getItem(k))])),set:async data=>Object.entries(data).forEach(([k,v])=>store.setItem(k,JSON.stringify(v))),remove:async k=>store.removeItem(k)})
+ const ev={addListener(){}}
+ window.chrome={storage:{local:storage(localStorage),session:storage(sessionStorage)},runtime:{sendMessage:async m=>m.op==='levels'?[25]:{}},tabs:{query:async()=>[{id:1,url:'https://www.youtube.com/',title:'Test'}],onUpdated:ev,onRemoved:ev}}
+ chrome.tabs.query=async()=>{document.dispatchEvent(new Event("visibilitychange"));await new Promise(r=>setTimeout(r,25));return [{id:1,url:"https://www.youtube.com/",title:"Test"}]};window.confirm=()=>true
+})
+const url=require("node:url").pathToFileURL(__dirname+"/../extension/").href
+
+await p.goto(url+'popup.html')
+await p.evaluate(()=>{localStorage.setItem('seen30','true');localStorage.setItem('prefs',JSON.stringify({theme:"dark"}))})
+await p.reload()
+await p.waitForSelector('.ticks button')
+await p.waitForTimeout(180)
+const width=async expected=>assert.deepEqual(await p.evaluate(()=>[document.body.offsetWidth,document.body.scrollWidth]),[expected,expected])
+await width(480)
+await p.click('[data-tab=fx]')
+await p.click('#rooms button:nth-child(2)')
+await p.waitForTimeout(350)
+if(process.env.SHOTS)await p.locator('body').screenshot({path:'/tmp/movie46.png'})
+assert.equal(await p.inputValue('#dialog'),'45')
+assert.equal(await p.inputValue('#space'),'55')
+await p.click('#compare')
+assert.equal(await p.evaluate(()=>s.bypass),true)
+await p.click('#compare')
+await p.click('#fxReset')
+assert.equal(await p.inputValue('#space'),'0')
+await p.click('#switch46 button')
+assert.equal(await p.locator('#fxRows input:visible').count(),5)
+await p.click('[data-tab=sound]')
+await p.click('#mono')
+await p.click('[data-tab=fx]')
+await p.click('#switch46 button:last-child')
+assert(await p.isDisabled('#space'))
+await p.click('#rooms button:last-child')
+assert(await p.isEnabled('#space'))
+await b.close()
+})().catch(e=>{console.error(e);process.exit(1)})

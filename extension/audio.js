@@ -144,7 +144,7 @@ async function update(ch,s) {
     }else param.linearRampToValueAtTime(1,time+.12)
   }
   // Skip the entire wet chain for plain gain. Fade before detaching it.
-  const direct=!!s.bypass||(!s.stable&&!s.balance&&!s.mono&&!s.fx?.slice(0,4).some(Boolean)&&(s.amount===0||!s.eq.some(Boolean)))
+  const direct=!!s.bypass||(!s.dialog&&!(s.space&&!s.mono)&&!s.stable&&!s.balance&&!s.mono&&!s.fx?.slice(0,4).some(Boolean)&&(s.amount===0||!s.eq.some(Boolean)))
   if(ch.direct!==direct){
     ch.direct=direct
     clearTimeout(ch.detach)
@@ -166,10 +166,10 @@ async function update(ch,s) {
       f.gain.setTargetAtTime(s.eq[i]*amount,time,.018)
   })
   const fx=s.fx||[0,0,0,0,0]
-  ch.rack.apply(fx)
+  ch.rack.apply(fx,s.dialog,s.mono?0:s.space)
   const night=s.bypass?0:(fx[4]||(s.mode==='night'?100:0))
   const limit=!!night
-  const guarded=limit||s.limit==='on'||(s.limit!=='off'&&(s.vol>100||(!s.bypass&&(fx.some(Boolean)||s.stable||(amount>0&&s.eq.some(v=>v>0))))))
+  const guarded=limit||s.limit==='on'||(s.limit!=='off'&&(s.vol>100||(!s.bypass&&(s.dialog||(s.space&&!s.mono)||fx.some(Boolean)||s.stable||(amount>0&&s.eq.some(v=>v>0))))))
   if(guarded&&!ch.peakReady){
     ch.peakReady=true
     try{

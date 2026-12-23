@@ -20,3 +20,12 @@ for(const patch of [{amount:101},{speed:'instant'},{kind:'other'},{vol:-1}]){
  Object.assign(invalid.profiles['example.org'].variants.Evening,patch)
  assert.throws(()=>check(invalid),/invalid/)
 }
+const tone=saved.profiles['example.org'].variants.Evening
+assert.equal(check(saved).profiles['example.org'].variants.Evening.dialog,0)
+Object.assign(tone,{space:55,dialog:45})
+assert.equal(check(saved).profiles['example.org'].variants.Evening.space,55)
+for(const p of [{dialog:-1},{dialog:101},{space:'50'},{space:120}]){
+ const copy=structuredClone(saved)
+ Object.assign(copy.profiles['example.org'].variants.Evening,p)
+ assert.throws(()=>check(copy),/invalid/)
+}
