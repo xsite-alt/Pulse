@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Pulse</title><link rel="icon" href="assets/favicon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1f3657,transparent 65%),#0b0d12;color:#f4f6ff;font:15px/1.52 -apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;display:grid;min-height:100svh;place-items:center;padding:18px}main{width:min(100%,570px);background:#171b24;border-radius:30px;border:1px solid #ffffff15;padding:clamp(20px,5vw,38px);box-shadow:0 26px 70px #0003}header,div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{font-size:22px;letter-spacing:-.6px}header img{border-radius:12px}header a{margin-left:auto;font-size:14px;letter-spacing:0}a{color:#92c6ff;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(24px,4vw,32px);line-height:1.18;letter-spacing:-.8px;margin:28px 0 12px}p,small{color:#b9c2d3;display:block}button,textarea{color:inherit;background:#232a36;border:1px solid #ffffff12;border-radius:14px;font:inherit;padding:9px 14px}button{cursor:pointer;font-size:14px}button:hover,button[aria-pressed=true]{color:#9acaff;border-color:#80bbff;background:#203654}#stars{margin:20px 0}#stars button{font-size:27px;line-height:1.2;flex:1;padding:8px 0;color:#828da3}#stars .lit{color:#ffca66}textarea{width:100%;resize:vertical;margin:18px 0 6px;min-height:92px;background:#10141d}#go{width:100%;padding:13px;background:#96caff;color:#0a1a30;font-weight:650;margin:18px 0 8px;font-size:16px}#go:disabled{opacity:.55;cursor:default}#copy{background:none;color:#a8ccff;border:none;display:block;margin:auto}small{font-size:13px}#status{text-align:center;color:#9adbcc}
+</style>
+<main><header><img src="assets/favicon.png" width="38" height="38" alt=""><b>Pulse</b><a href="./" id="home"></a></header>
+<h1></h1><p></p><div id="stars" role="group"></div><div id="why"></div>
+<textarea maxlength="500"></textarea><small></small><button id="go" disabled></button><button id="copy"></button><small id="status" role="status"></small>
+</main>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en',t=(a,b)=>en?b:a,q=s=>document.querySelector(s)
+document.documentElement.lang=en?'en':'ru'
+q('#home').textContent=t('На главную ↗','Home ↗')
+q('h1').textContent=t('Как тебе Pulse?','How was Pulse?')
+q('p').textContent=t('Спасибо, что попробовал Pulse. Что повлияло на решение удалить расширение? Этот шаг можно пропустить.','Thanks for trying Pulse. What made you uninstall it? Feel free to skip this step.')
+q('textarea').placeholder=t('Что можно улучшить? Не указывай личные данные.','What could be better? Leave out personal details.')
+q('textarea').setAttribute('aria-label',q('textarea').placeholder)
+q('small').textContent=t('Откроется черновик на GitHub. Для публикации нужен аккаунт. После подтверждения отзыв и имя профиля будут видны всем.','Opens a draft on GitHub. Posting requires an account. Your review and profile name will be public once submitted.')
+q('#go').textContent=t('Открыть черновик на GitHub ↗','Open draft on GitHub ↗')
+q('#copy').textContent=t('Скопировать отзыв','Copy feedback')
+let rating=0
+const reasons=new Set()
+function content(){
+ return [rating?rating+' / 5':'',[...reasons].join(', '),q('textarea').value.trim()].filter(Boolean).join('\n\n')
+}
+function update(){
+ q('#go').disabled=q('#copy').disabled=!content()
+ q('#status').textContent=''
+}
+q('#stars').setAttribute('aria-label',t('Оценка','Rating'))
+for(let i=1;i<=5;i++){
+ const b=document.createElement('button')
+ b.textContent='★';b.setAttribute('aria-label',i+' / 5');b.setAttribute('aria-pressed',false)
+ b.onclick=()=>{
+   rating=rating===i?0:i
+   Array.from(q('#stars').children).forEach((el,j)=>{el.classList.toggle('lit',j<rating);el.setAttribute('aria-pressed',j+1===rating)})
+   update()
+ }
+ q('#stars').append(b)
+}
+for(const name of t(['Громкость','Качество звука','Интерфейс','Нагрузка','Ошибка','Больше не нужно'],['Volume','Audio quality','Interface','Performance','Bug','No longer needed'])){
+ const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',false)
+ b.onclick=()=>{if(reasons.has(name))reasons.delete(name);else reasons.add(name);b.setAttribute('aria-pressed',reasons.has(name));update()}
+ q('#why').append(b)
+}
+q('textarea').oninput=update
+q('#go').onclick=()=>{
+ const u=new URL('https://github.com/xsite-alt/Pulse/issues/new')
+ u.searchParams.set('title',t('Отзыв о Pulse 4.9','Pulse 4.9 feedback'))
+ u.searchParams.set('body',content())
+ window.open(u.href,'_blank','noopener,noreferrer')
+}
+q('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(content());q('#status').textContent=t('Скопировано','Copied')}
+ catch{q('#status').textContent=content()}
+}
+update()
+</script></html>

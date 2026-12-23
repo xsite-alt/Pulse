@@ -12,7 +12,8 @@ function preferences43(){
  nav.append(document.querySelector('header'))
  const status=$('status');main.prepend(status)
  grid.prepend(look,sound)
- const panes=[[look,t('Оформление','Appearance'),'✦'],[sound,t('Звук','Sound'),'≋'],[panel,t('Панель','Panel'),'▣'],[starsBox,t('Избранное','Favorites'),'☆'],[sitesBox,t('Сайты','Sites'),'◎'],[backup,t('Перенос','Backup'),'⇅']]
+ const keys=make('section','keys49');grid.append(keys)
+ const panes=[[look,t('Оформление','Appearance'),'✦'],[sound,t('Звук','Sound'),'≋'],[panel,t('Панель','Panel'),'▣'],[starsBox,t('Избранное','Favorites'),'☆'],[sitesBox,t('Сайты','Sites'),'◎'],[backup,t('Перенос','Backup'),'⇅'],[keys,t('Управление','Controls'),'⌘']]
  function open(box){
    for(const [sec,name,,btn] of panes){
      sec.hidden=sec!==box;btn.setAttribute('aria-pressed',sec===box)
@@ -115,5 +116,36 @@ function preferences43(){
      box.append(row)
    })
  }
- sort();render();pickers()
+ setupKeys49(keys,make);sort();render();pickers()
+}
+function setupKeys49(box,make){
+ const labels={
+  'pulse-mute':t('Выключить или вернуть звук','Mute or restore'),
+  'pulse-dim':t('Тише в пять раз или вернуть','Dim or restore'),
+  'pulse-up':t('Увеличить громкость микшера','Raise mixer volume'),
+  'pulse-down':t('Уменьшить громкость микшера','Lower mixer volume')
+ }
+ const list=make('div',''),edit=make('button','',t('Изменить сочетания в Chrome ↗','Edit shortcuts in Chrome ↗'))
+ box.append(make('h3','',t('Горячие клавиши','Keyboard shortcuts')),make('p','',t('Клавиши управляют общей громкостью подключённых вкладок обычного окна. Для игры выбери глобальное действие в Chrome.','Shortcuts affect connected tabs in regular windows. For gaming, set scope to Global in Chrome.')),list,edit)
+ async function refreshKeys(){
+   const cmds=await chrome.commands?.getAll()||[]
+   list.replaceChildren()
+   for(const [id,name] of Object.entries(labels)){
+     const row=make('div','setting')
+     row.append(make('b','',name),make('kbd','',cmds.find(x=>x.name===id)?.shortcut||t('Не назначено','Unassigned')))
+     list.append(row)
+   }
+ }
+ edit.onclick=()=>chrome.tabs.create({url:'chrome://extensions/shortcuts'})
+ window.addEventListener('focus',refreshKeys)
+ refreshKeys()
+ const toggle=make('input',''),label=make('label','setting')
+ toggle.type='checkbox';toggle.checked=true;toggle.disabled=true
+ label.append(make('span','',t('Предложить оставить отзыв после удаления','Offer feedback after uninstall')),toggle)
+ box.append(make('h3','',t('Обратная связь','Feedback')),label,make('p','',t('Откроется страница Pulse на GitHub Pages. Оценка и текст публикуются только после подтверждения в GitHub.','Opens Pulse on GitHub Pages. The rating and message are only published after confirmation on GitHub.')))
+ chrome.storage.local.get('feedback49').then(d=>{toggle.checked=d.feedback49!==false;toggle.disabled=false})
+ toggle.onchange=async()=>{
+   try{await chrome.storage.local.set({feedback49:toggle.checked});note(t('Сохранено','Saved'))}
+   catch{toggle.checked=!toggle.checked;note(t('Ошибка записи','Save failed'))}
+ }
 }

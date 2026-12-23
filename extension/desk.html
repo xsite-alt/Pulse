@@ -1,14 +1,14 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse · Микшер</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="desk.css">
-<link rel="stylesheet" href="skin.css"><link rel="stylesheet" href="classic.css"><body><header><img src="icon.png" width="32" alt=""><strong>Pulse</strong><span id="title"></span><span class="flex"></span><output id="count"></output><button id="compact">↕</button></header>
+<link rel="stylesheet" href="skin.css"><link rel="stylesheet" href="classic.css"><body><div id="surface49"><header><img src="icon.png" width="32" alt=""><strong>Pulse</strong><span id="title"></span><span class="flex"></span><output id="count"></output><button id="float49" hidden></button><button id="compact">↕</button></header>
 <div id="error" role="alert" hidden></div>
 <button id="undoSolo" hidden></button>
-<div class="master" hidden><div class="row"><b id="global"></b><button id="dim"></button><button id="unity">100%</button></div><input type="range" min="0" max="100" value="100" id="master"><small id="explain"></small></div>
+<div class="master" hidden><div class="row"><b id="global"></b><button id="silence49"></button><button id="dim"></button><button id="unity">100%</button></div><input type="range" min="0" max="100" value="100" id="master"><small id="explain"></small></div>
 <div class="row" id="bar40"><input id="filter" type="search"><button id="scenes" hidden></button><button id="revert" hidden></button></div>
 <div id="sceneMsg" role="status"></div>
 <dialog id="sceneBox" aria-labelledby="sceneTitle"><div class="row"><b id="sceneTitle"></b><button id="closeScene">×</button></div>
 <select id="pickScene"></select><input id="sceneName" maxlength="28"><small id="sceneCount"></small><div id="preview"></div><small id="sceneHint"></small><div id="sceneError" role="alert"></div><div class="row"><button id="deleteScene"></button><button id="doScene"></button></div></dialog>
 <main></main>
 <details hidden><summary></summary><div id="quiet"></div><button id="all"></button></details>
-<p id="tip"></p>
+<p id="tip"></p></div><button hidden id="return49"></button>
 <script src="picker.js"></script><script src="common.js"></script><script src="personal.js"></script><script src="extras.js"></script><script src="desk.js"></script></body></html>

@@ -4,7 +4,7 @@ const channel={},personal={sites:{'example.org':{cap:100,step:0,panel:'mix'}}}
 let installed,store={}
 let opened=false,denied=false
 const chrome={
- runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"4.0.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
+ runtime:{onInstalled:{addListener(fn){installed=fn}},getManifest:()=>({version:"4.9.0"}),onMessage:ev,getContexts:async()=>opened?[{}]:[],sendMessage:async m=>{
    if(m.op==='all')return structuredClone(channel)
    if(m.op==='set')channel[m.id]=structuredClone(m.state)
    if(m.op==='stop')delete channel[m.id]

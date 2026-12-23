@@ -59,3 +59,13 @@ summary{cursor:pointer;padding:8px 0 12px}
 #sceneError{color:var(--accent);margin-bottom:8px}
 #sceneBox button:disabled{opacity:.5}
 #global{font-size:13px}
+#float49,#return49{background:var(--tint);color:var(--accent);border-radius:12px;padding:8px 10px;font-size:12px}
+#return49{margin:18vh auto 0}
+#silence49[aria-pressed=true]{color:var(--bg);background:var(--accent)}
+.master .row{flex-wrap:wrap;gap:5px}
+.master b{min-width:72px;font-size:12px}
+#surface49 header{gap:6px}
+.floating #bar40,.floating #compact,.floating #sceneMsg{display:none}
+.floating #surface49 header{margin-bottom:4px}
+@media(max-width:480px){#title{display:none}}
+@media(max-width:355px){#count{display:none}.master b{flex-basis:100%}}

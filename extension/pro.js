@@ -119,6 +119,7 @@ async function saveItem(isSite,name,value){
  $('#feedback').textContent=tr('Сохранено','Saved')
 }
 function openManager(isSite){
+ share49(isSite)
  const modal=$('#manager'),rows=$('#entries'),input=$('#entryName')
  $('#managerTitle').textContent=isSite?brand(site):tr('Мои пресеты','My presets')
  $('#feedback').textContent='';input.value=''
@@ -171,4 +172,46 @@ function openManager(isSite){
    rows.append(row)
  }
  if(!modal.open)modal.showModal()
+}
+
+// Stable field order. Only sound parameters are shared, never site or volume.
+const modes49='flat bass voice night custom electronic hiphop chill studio music movie games podcast acoustic soft detail'.split(' ')
+function presetCode49(v){
+ const t=toneOf(v)
+ const bytes=[...t.eq.map(x=>x+12),...t.fx,t.dialog,t.space,t.amount,t.balance+100,t.strength,
+   +t.mono,+t.stable,['auto','music','speech'].indexOf(t.kind),['normal','slow','fast'].indexOf(t.speed),modes49.indexOf(t.mode)]
+ return 'P49-'+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function readCode49(text){
+ if(!/^P49-[A-Za-z0-9_-]{34}$/.test(text))throw Error()
+ const v=Array.from(atob(text.slice(4).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+ const raw={eq:v.slice(0,10).map(x=>x-12),fx:v.slice(10,15),dialog:v[15],space:v[16],amount:v[17],balance:v[18]-100,
+   strength:v[19],mono:!!v[20],stable:!!v[21],kind:['auto','music','speech'][v[22]],speed:['normal','slow','fast'][v[23]],mode:modes49[v[24]]}
+ const tone=validateSnapshot({app:'Pulse',schema:1,prefs:{},personal:personalDefaults,profiles:{},library:{shared:raw}}).library.shared
+ if(presetCode49(tone)!==text)throw Error()
+ return tone
+}
+function share49(isSite){
+ const box=$('#share49'),field=$('#code49'),copy=$('#copy49'),apply=$('#apply49'),msg=$('#feedback')
+ box.hidden=isSite
+ if(isSite)return
+ field.value=''
+ field.placeholder=tr('Вставь код P49-…','Paste a P49-… code')
+ field.setAttribute('aria-label',field.placeholder)
+ copy.textContent=tr('Копировать мой код','Copy my code')
+ apply.textContent=tr('Применить код','Apply code')
+ copy.onclick=async()=>{
+   field.value=presetCode49(s)
+   try{
+     await navigator.clipboard.writeText(field.value)
+     msg.textContent=tr('Скопировано без громкости и адреса сайта','Copied without volume or site address')
+   }catch{field.select();msg.textContent=tr('Скопируй выделенный код','Copy the selected code')}
+ }
+ apply.onclick=()=>{
+   try{
+     const tone=readCode49(field.value.trim())
+     $('#manager').close()
+     change(tone)
+   }catch{msg.textContent=tr('Проверь код Pulse 4.9','Check the Pulse 4.9 code')}
+ }
 }

@@ -6,6 +6,7 @@ function levelGain(vol,curve){
  return x<=2?x**(Math.log2(10)/2):Math.sqrt(10)+(6-Math.sqrt(10))*(x-2)/4
 }
 const channels = new Map()
+const silenced=[false,false]
 const masters=[100,100],beforeDim=[null,null]
 function peakOf(ch){
  let peak=0
@@ -26,7 +27,7 @@ function release(id) {
   channels.delete(id)
   clearTimeout(ch.detach)
   scheduleFocus()
-  if(![...channels.values()].some(x=>x.group===ch.group)){masters[ch.group]=100;beforeDim[ch.group]=null}
+  if(![...channels.values()].some(x=>x.group===ch.group)){silenced[ch.group]=false;masters[ch.group]=100;beforeDim[ch.group]=null}
   ch.level?.port.postMessage("stop")
   clearTimeout(ch.sleepJob)
   ch.stream.getTracks().forEach(t => t.stop())
@@ -76,7 +77,7 @@ async function open(id, token, group) {
     const meter=ctx.createAnalyser()
     meter.fftSize=128
     const bus=ctx.createGain()
-    bus.gain.value=masters[group]/100
+    bus.gain.value=silenced[group]?0:masters[group]/100
     const focus=ctx.createGain()
     meter.connect(focus).connect(bus).connect(ctx.destination)
     const probe=ctx.createChannelSplitter(2)
@@ -211,23 +212,28 @@ async function update(ch,s) {
 async function handle({op,id,token,state,value,privateMode}) {
   if(op==='watches')return watches()
   if(op==='sources'){external=value;if(watches())sampleFocus();return true}
-  if(op==='master'||op==='dim'){
+  if(op==='master'||op==='dim'||op==='silence'||op==='nudge'){
     const group=Number(!!privateMode)
+    if(![...channels.values()].some(ch=>ch.group===group))return {master:100,dimmed:false,muted:false}
+    if(op==='silence')silenced[group]=!silenced[group]
+    if(op==='nudge')value=masters[group]+value
     if(op==='dim'){
-      if(![...channels.values()].some(ch=>ch.group===group))return {master:100,dimmed:false}
       const previous=beforeDim[group]
       beforeDim[group]=previous===null?masters[group]:null
       value=previous??Math.round(masters[group]/5)
     }else if(Number.isFinite(value))beforeDim[group]=null
     if(Number.isFinite(value)&&[...channels.values()].some(ch=>ch.group===group)){
       masters[group]=Math.min(100,Math.max(0,Math.round(value)))
-      for(const ch of channels.values())if(ch.group===group)ch.bus.gain.setTargetAtTime(masters[group]/100,ch.ctx.currentTime,.018)
     }
-    return {master:masters[group],dimmed:beforeDim[group]!==null}
+    if(op==='silence'||Number.isFinite(value)){
+      for(const ch of channels.values())if(ch.group===group)
+        ch.bus.gain.setTargetAtTime(silenced[group]?0:masters[group]/100,ch.ctx.currentTime,.012)
+    }
+    return {master:masters[group],muted:silenced[group],dimmed:beforeDim[group]!==null}
   }
   if(op==='meters')return Object.fromEntries([...channels].map(([k,ch])=>[k,ch.target?peakOf(ch):0]))
   if(op==='stats'){
-    const ch=channels.get(id),master=masters[ch?.group||0]
+    const ch=channels.get(id),master=silenced[ch?.group||0]?0:masters[ch?.group||0]
     return {peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,background:ch?.reduced||0,master}
   }
   if(op==='all') return Object.fromEntries([...channels].map(([k,v])=>[k,v.state]))
@@ -247,7 +253,7 @@ async function handle({op,id,token,state,value,privateMode}) {
     }
     return playing
   }
-  if(op==='peak')return channels.has(id)?peakOf(channels.get(id))*masters[channels.get(id).group]/100:null
+  if(op==='peak')return channels.has(id)&&!silenced[channels.get(id).group]?peakOf(channels.get(id))*masters[channels.get(id).group]/100:null
   if(op==='levels'){
     const data=new Uint8Array(64)
     channels.get(id)?.meter.getByteFrequencyData(data)

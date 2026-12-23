@@ -1,4 +1,6 @@
-const $=q=>document.querySelector(q)
+let floating=null
+const deskDoc=()=>floating?.document||document
+const $=q=>deskDoc().querySelector(q)
 let prefs,me,job,busy=false,dirty=false,dragging=false,signature='',last=[],active={},status={}
 const seen=new Map()
 let pins=[],order=[],moving=null,sites={},sessionKey,masterBusy=false
@@ -28,7 +30,7 @@ function arrange(panel,id){
  panel.ondrop=e=>{
    e.preventDefault();panel.classList.remove('over')
    if(moving==null||moving===id)return
-   const list=[...document.querySelectorAll('main section[data-id]')].map(el=>+el.dataset.id)
+   const list=[...deskDoc().querySelectorAll('main section[data-id]')].map(el=>+el.dataset.id)
    const target=list.indexOf(id)
    list.splice(list.indexOf(moving),1);list.splice(target,0,moving)
    order=[...list,...order.filter(x=>!list.includes(x))]
@@ -44,7 +46,11 @@ function arrange(panel,id){
  panel.firstChild.prepend(handle)
  panel.firstChild.append(pin)
 }
-function displayMaster(n,dimmed=false){
+function displayMaster(n,dimmed=false,muted){
+ if(muted!==undefined){
+   $('#silence49').textContent=muted?tr('Включить','Unmute'):tr('Без звука','Mute')
+   $('#silence49').setAttribute('aria-pressed',muted)
+ }
  $('#dim').textContent=dimmed?tr('Вернуть','Restore'):tr('Тише ×5','Dim ÷5')
  $('#dim').setAttribute('aria-pressed',dimmed)
  $('#dim').title=tr('Временно оставить 20% общей громкости','Temporarily keep 20% of master volume')
@@ -178,7 +184,7 @@ function render(playing,quiet){
  $('#tip').hidden=!!playing.length&&playing.every(t=>active[t.id])
 }
 async function sample(){
- if(document.hidden)return
+ if(deskDoc().hidden)return
  const watch=last.some(t=>active[t.id]&&!active[t.id].mixerMuted&&!active[t.id].mute&&active[t.id].vol)
  const meter=watch?await chrome.runtime.sendMessage({to:'audio',op:'meters',id:me.id}).catch(()=>null):null
  const now=performance.now()
@@ -196,7 +202,7 @@ async function sample(){
    const bar=$('#signal'+t.id)
    if(bar)bar.style.setProperty('--db',Math.min(100,Math.max(0,100+40*Math.log10(meter?.[t.id]||.00001)))+'%')
  }
- if(watch&&!document.hidden&&!dirty)job=setTimeout(()=>tick(false),prefs.eco?600:135)
+ if(watch&&!deskDoc().hidden&&!dirty)job=setTimeout(()=>tick(false),prefs.eco?600:135)
 }
 async function tick(full){
  if(busy){dirty=true;return}
@@ -210,7 +216,7 @@ async function tick(full){
      $('.master').hidden=!last.some(t=>active[t.id])
      if(!$('.master').hidden&&!masterBusy){
        const value=await chrome.runtime.sendMessage({to:'audio',op:'master',privateMode:!!me.incognito}).catch(()=>null)
-       if(!masterBusy&&value?.master!=null)displayMaster(value.master,value.dimmed)
+       if(!masterBusy&&value?.master!=null)displayMaster(value.master,value.dimmed,value.muted)
      }
    }
    await sample()
@@ -219,7 +225,7 @@ async function tick(full){
 function refresh(){
  clearTimeout(job)
  if(busy){dirty=true;return}
- if(!document.hidden)job=setTimeout(()=>tick(true),60)
+ if(!deskDoc().hidden)job=setTimeout(()=>tick(true),60)
 }
 async function init(){
  const data=await chrome.storage.local.get(['prefs','personal','deskCompact'])
@@ -230,7 +236,14 @@ async function init(){
  const saved=(await chrome.storage.session.get(sessionKey))[sessionKey]
  pins=saved?.pins||[];order=saved?.order||[]
  initScenes()
- displayMaster(100)
+ displayMaster(100,false,false)
+ setupFloating()
+ $('#silence49').onclick=async()=>{
+   try{
+     const state=await chrome.runtime.sendMessage({to:'audio',op:'silence',privateMode:!!me.incognito})
+     displayMaster(state.master,state.dimmed,state.muted)
+   }catch(e){warn(e)}
+ }
  $('#global').textContent=tr('Общая громкость','Master volume')
  $('#explain').textContent=tr('Для всех подключённых вкладок','All connected tabs')
  $('#master').setAttribute('aria-label',$('#global').textContent)
@@ -390,8 +403,50 @@ function initScenes(){
  $('#dim').onclick=async()=>{
    try{
      const data=await chrome.runtime.sendMessage({to:'audio',op:'dim',privateMode:!!me.incognito})
-     displayMaster(data.master,data.dimmed)
+     displayMaster(data.master,data.dimmed,data.muted)
    }catch(e){warn(e)}
  }
 }
 init().then(pickers).catch(warn)
+
+function setupFloating(){
+ const pin=$('#float49'),back=$('#return49'),surface=$('#surface49')
+ pin.hidden=!window.documentPictureInPicture
+ pin.textContent=tr('Поверх','Float')
+ pin.title=tr('Поверх других окон','Keep on top')
+ back.textContent=tr('Вернуть микшер в это окно','Bring mixer back')
+ back.onclick=()=>floating?.close()
+ pin.onclick=async()=>{
+   if(floating){floating.close();return}
+   try{
+     const win=await window.documentPictureInPicture.requestWindow({width:390,height:365})
+     const doc=win.document,root=doc.documentElement
+     for(const a of document.documentElement.attributes)root.setAttribute(a.name,a.value)
+     doc.title='Pulse'
+     for(const link of document.querySelectorAll('link[rel=stylesheet]')){
+       const copy=link.cloneNode()
+       copy.href=link.href
+       doc.head.append(copy)
+     }
+     doc.body.className='compact floating'
+     floating=win
+     win.addEventListener('pagehide',()=>{
+       document.body.prepend(surface)
+       floating=null
+       back.hidden=true
+       pin.textContent=tr('Поверх','Float')
+       pin.title=tr('Поверх других окон','Keep on top')
+       refresh()
+     },{once:true})
+     doc.body.append(surface)
+     back.hidden=false
+     pin.title=pin.textContent=tr('Вернуть','Return')
+     doc.addEventListener('visibilitychange',refresh)
+     refresh()
+   }catch{
+     floating?.close()
+     $('#error').hidden=false
+     $('#error').textContent=tr('Chrome не открыл плавающее окно. Микшер доступен здесь.','Chrome could not open a floating window. Use this mixer instead.')
+   }
+ }
+}

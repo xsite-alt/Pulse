@@ -50,3 +50,8 @@ aside .seg button{padding-inline:4px}
 #fxRows label{min-height:29px}
 
 html:not(.mini) body:has(#fx:not([hidden])) #fx{max-height:242px}
+#manager{width:min(420px,94vw);max-height:92vh;overflow:auto}
+#share49{padding-top:10px;border-top:1px solid var(--line)}
+#share49 #code49{width:100%;font:12px monospace;margin-bottom:7px}
+#share49 button{flex:1}
+#manager #apply49{background:var(--accent);color:var(--bg)}

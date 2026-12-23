@@ -29,6 +29,14 @@ async function run({op,id,patch}) {
  }
  const data=await chrome.storage.local.get(['prefs','personal'])
  const p={...defaults,...data.prefs}
+ if(op==='shortcut'){
+   if(!await exists())return
+   const action={'pulse-mute':'silence','pulse-dim':'dim','pulse-up':'nudge','pulse-down':'nudge'}[patch.command]
+   if(!action)return
+   await audio(action,null,{privateMode:false,value:action==='nudge'?(patch.command==='pulse-up'?1:-1)*p.step:undefined})
+   await chrome.runtime.sendMessage({to:'desk',op:'refresh'}).catch(()=>{})
+   return
+ }
  const maxFor=site=>Math.min(p.max,data.personal?.sites?.[site]?.cap||600)
  if(op==='ended'||op==='stop'){
    if(op==='stop'&&await exists())await audio('stop',id)
@@ -154,4 +162,18 @@ async function notifySources(){
  const audible=await chrome.tabs.query({audible:true})
  const ids=audible.filter(t=>!t.mutedInfo?.muted).map(t=>[t.id,Number(!!t.incognito)])
  await audio('sources',null,{value:ids})
+}
+
+// Global commands affect only the normal mixer, never private windows.
+chrome.commands?.onCommand.addListener(command=>send({op:'shortcut',patch:{command}}).catch(console.error))
+async function updateFeedback(){
+ const {feedback49,prefs}=await chrome.storage.local.get(['feedback49','prefs'])
+ await chrome.runtime.setUninstallURL(feedback49===false?'':'https://xsite-alt.github.io/Pulse/feedback.html'+(prefs?.lang==='en'?'?lang=en':''))
+}
+if(chrome.runtime.setUninstallURL){
+ chrome.runtime.onInstalled.addListener(()=>updateFeedback().catch(console.error))
+ chrome.runtime.onStartup.addListener(()=>updateFeedback().catch(console.error))
+ chrome.storage.onChanged.addListener((changes,area)=>{
+   if(area==='local'&&(changes.feedback49||changes.prefs?.newValue?.lang!==changes.prefs?.oldValue?.lang))updateFeedback().catch(console.error)
+ })
 }
