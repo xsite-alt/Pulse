@@ -1,4 +1,4 @@
-Pulse 4.0 • Расширение для Chrome 116+ на компьютере
+Pulse 4.3 • Расширение для Chrome 116+ на компьютере
 
 Распакуй архив в постоянную папку. Открой chrome://extensions и включи режим разработчика.
 Нажми «Загрузить распакованное расширение» и укажи папку Pulse с manifest.json.
@@ -19,7 +19,7 @@ Chrome покажет индикатор захвата. Обработка ло
 • Игровой режим временно приглушает текущую вкладку. Эко-режим отключает анимации.
 • В настройках кнопка «Расширения» открывает chrome://extensions.
 
-Обновление — открой Pulse-Update-4.0.html в Chrome и выбери прежнюю папку Pulse.
+Обновление — открой Pulse-Update-4.3.html в Chrome и выбери прежнюю папку Pulse.
 После установки нажми круглую стрелку на карточке расширения в chrome://extensions.
 Сайт проекта https://xsite-alt.github.io/Pulse/ получает кнопку для открытия диспетчера расширений, если Pulse установлен и разрешён на этой странице.
 
@@ -44,7 +44,7 @@ Settings → Language switches the UI. Chrome capture restrictions apply.
 Pulse 2.5 is free, ad-free software under GPL-3.0-only. See LICENSE.txt.
 
 2.8 • Открой «Эффекты» для настройки речи, баса, ширины стерео, высоких частот и ночного режима. Двойной щелчок сбрасывает ползунок. A/B позволяет сравнить обработку с оригиналом. Для ширины стерео отключи моно.
-Восемь тем — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver и Frost. Тёмное, светлое и системное оформление доступны отдельно. Акцент задаёт цвет кнопок и шкалы. Если шкала заканчивается на 200%, открой «Настройки → Управление → Максимум» и выбери 300%.
+12 тем, включая Aurora, Pearl, Sunset и Forest. Тёмное, светлое и системное оформление доступны отдельно. Акцент задаёт цвет кнопок и шкалы. При первой установке максимум равен 300%. В разделе «Все настройки → Звук → Максимум» можно выбрать до 600%.
 Собери пресет на https://xsite-alt.github.io/Pulse/#features и перенеси его через «Эквалайзер → Пресеты → Импорт».
 Pulse 2.8 • Open Effects to adjust clarity, bass, stereo width, soft highs and night compression. Use A/B to compare. Import a Studio preset via Equalizer → Presets → Import.
 Pulse is free, open-source and ad-free. GPL-3.0-only. See LICENSE.txt.

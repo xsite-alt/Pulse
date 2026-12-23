@@ -1,10 +1,11 @@
 Object.assign(moreEN,{'Компактный режим':'Compact mode','Игровой режим':'Game mode','Мягкая':'Gentle','Средняя':'Medium','Сильная':'Strong','Управление':'Controls','Умная шкала':'Smart slider','Плавное выключение':'Mute fade','В игре оставить':'Game volume','Игровой режим приглушает эту вкладку. Указан процент от выбранной громкости.':'Game mode lowers this tab to a fraction of its selected volume.','Перезапустить Pulse':'Reload Pulse'})
-const maxHere=()=>Math.min(prefs.max,siteView.cap||300)
+const maxHere=()=>Math.min(prefs.max,siteView.cap||600)
 const pivot=()=>prefs.smart?Math.max(.5,100/maxHere()):100/maxHere()
 const position=v=>Math.round(1000*(v<=100?v*pivot()/100:pivot()+(v-100)*(1-pivot())/(maxHere()-100)))
 const fromPosition=x=>Math.round(maxHere()===100?x/10:x<=1000*pivot()?x/(10*pivot()):100+(x/1000-pivot())*(maxHere()-100)/(1-pivot()))
 function marks(){
  if(maxHere()===100)return [0,25,50,75,100]
+ if(maxHere()>300)return prefs.smart?[0,50,100,Math.round((maxHere()+100)/2),maxHere()]:[0,maxHere()/4,maxHere()/2,maxHere()*3/4,maxHere()]
  if(maxHere()===300&&prefs.smart)return [0,50,100,200,300]
  return [0,50,100,150,200,250,300].filter(n=>n<=maxHere())
 }

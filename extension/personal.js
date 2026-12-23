@@ -18,7 +18,7 @@ function validateSnapshot(raw){
  const int=(n,l,h)=>Number.isInteger(n)&&n>=l&&n<=h
  if(!object(raw)||raw.app!=='Pulse'||raw.schema!==1||!object(raw.prefs)||!object(raw.personal))bad()
  const prefs={...defaults}
- const choices={theme:['light','dark','auto','midnight','graphite','arctic','lavender','oled','carbon','silver','frost'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','dots','bars','line','off']}
+ const choices={width:[400,440,480,520,560],fps:[0,30,60],curve:['ear','linear'],theme:['light','dark','auto','midnight','graphite','arctic','lavender','oled','carbon','silver','frost','aurora','pearl','sunset','forest'],accent:['blue','purple','mint','silver','custom'],step:[1,2,5,10,25],max:[150,200,300,400,500,600],limit:['on','off','boost'],fade:[0,200,400,800,1500],duck:[15,25,35,50,70],lang:['en','ru'],visual:['wave','ribbon','dots','bars','line','off']}
  for(const k of Object.keys(defaults)){
    if(!Object.hasOwn(raw.prefs,k))continue
    const v=raw.prefs[k]
@@ -45,9 +45,9 @@ function validateSnapshot(raw){
  }
  const library=map(raw.library,validName,audioEntry)
  const profiles=map(raw.profiles,domain,v=>{
-   if(!int(v.vol,0,300))bad()
+   if(!int(v.vol,0,600))bad()
    const variants=map(v.variants??{},validName,x=>{
-     if(!int(x.vol,0,300))bad()
+     if(!int(x.vol,0,600))bad()
      return {...audioEntry(x),vol:x.vol}
    })
    if(v.last!==undefined&&(typeof v.last!=='string'||(v.last&&!Object.hasOwn(variants,v.last))))bad()
@@ -59,8 +59,10 @@ function validateSnapshot(raw){
    !Array.isArray(stars)||stars.length>4||!stars.every(k=>typeof k==='string'&&(Object.hasOwn(presetNames,k)||(k.startsWith('@')&&Object.hasOwn(library,k.slice(1))))))bad()
  const clean=map(sites,domain,v=>{
    if(![0,1,2,5,10,25].includes(v.step)||!['mix','eq','sound','fx'].includes(v.panel))bad()
-   if(![0,100,150,200,300].includes(v.cap??0))bad()
+   if(![0,100,150,200,300,400,500,600].includes(v.cap??0))bad()
    return {step:v.step,panel:v.panel,cap:v.cap||0}
  })
- return {prefs,profiles,library,personal:{color,hidden:[...new Set(hidden)],stars:[...new Set(stars)],sites:clean}}
+ const order=raw.personal.order??['visual','volume','modes']
+ if(!Array.isArray(order)||order.length!==3||new Set(order).size!==3||order.some(v=>!['visual','volume','modes'].includes(v)))bad()
+ return {prefs,profiles,library,personal:{order,color,hidden:[...new Set(hidden)],stars:[...new Set(stars)],sites:clean}}
 }

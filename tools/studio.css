@@ -37,7 +37,7 @@
 #demo #quick button:nth-child(2){background:#70727a}
 #demo #quick button:nth-child(3){background:#ecf5f8}
 #demo #quick button:nth-child(4){background:#ceabff}
-#demo #quick button:last-child{background:#030303;border-color:#49615b}
+#demo #quick button:nth-child(8){background:#030303;border-color:#49615b}
 #demo #quick button[aria-pressed=true]{outline:1px solid var(--blue)}
 #stems span{min-width:100px}
 #stems input{width:100px}
@@ -72,3 +72,8 @@ body:has(#soundSetup[open]){overflow:hidden}
 #mixMemory button{padding:10px 12px;font-size:13px}
 #mixMemory button:disabled{opacity:.45}
 #mixValues{color:var(--blue);font-size:13px}
+
+#demo #quick button:nth-child(9){background:#7beed8}
+#demo #quick button:nth-child(10){background:#ffd0e9}
+#demo #quick button:nth-child(11){background:#ffb775}
+#demo #quick button:nth-child(12){background:#68d693}

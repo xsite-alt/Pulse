@@ -1,0 +1,37 @@
+/* Фиксируем ширину до расчёта окна Chrome. 100vw здесь может сужать окно при каждом перерасчёте. */
+html:not(.mini) body,html:not(.mini) body:has(aside:not([hidden])){width:var(--width,480px);padding:14px 16px;background:var(--bg);max-height:594px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+header{flex-wrap:wrap}
+header strong{font-size:22px}
+header button,.hero #reset,.hero #save{background:var(--panel);border:0;border-radius:11px;color:var(--ink)}
+html:not(.mini) .hero{border:0;padding:12px 16px 13px;background:var(--art,none),var(--panel);box-shadow:0 3px 13px #07163309;border-radius:24px}
+#site{font-size:16px}
+html:not(.mini) #num{font-size:57px;letter-spacing:-2px;font-weight:700}
+.volume span{color:var(--ink);font-size:27px}
+.hero .volume button{width:38px;height:38px;padding:9px;color:var(--bg);background:var(--accent);border:0;border-radius:50%}
+canvas{width:100%;height:44px}
+.ticks button{font-size:12px}
+.modes13{border-radius:14px;padding:3px;background:color-mix(in srgb,var(--ink) 6%,transparent);gap:2px}
+.modes13 button,#stable,#compare{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:12px;line-height:1.15;padding:5px 2px;min-height:32px}
+#compare[aria-pressed=true],#stable[aria-pressed=true],#game[aria-pressed=true]{background:var(--accent);color:var(--bg);opacity:1;border-radius:11px}
+#compare:disabled{cursor:default}
+nav,.seg{background:var(--panel);border:0}
+nav button.selected,.seg button.selected{background:var(--tint);color:var(--accent)}
+article{background:var(--panel);border-radius:19px}
+aside label{justify-content:space-between}
+aside .picker{flex:none;width:49%;min-height:29px}
+aside .seg button{padding-inline:4px}
+#sound .picker{flex:1;max-width:45%;font-size:12px}
+#sound #myEQ+.picker{max-height:52px;overflow:auto}
+#styleSettings,#audioSettings,#siteSettings{background:var(--panel);border-radius:18px;padding:10px}
+#personalize{font-size:14px;background:var(--accent);color:var(--bg);padding:11px;border-radius:13px}
+#setupSound{font-size:13px}
+#mix{max-height:138px}
+#eq,#sound,#fx{max-height:207px;overflow-y:auto;scrollbar-width:thin}
+#quick43{display:flex;gap:5px;margin-top:8px}
+#quick43:empty,.mini #quick43{display:none}
+#quick43 button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:12px;background:var(--tint);color:var(--accent)}
+#quick43 button.selected{background:var(--accent);color:var(--bg)}
+.bypass .modes13 #compare{flex:1}
+#sound #myEQ+.picker{flex-basis:80px}
+#scale43{width:100%}
+#compare:disabled[aria-pressed=true]{opacity:1}

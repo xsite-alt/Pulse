@@ -31,7 +31,7 @@ function warn(e){
 function translate(){
  document.documentElement.lang=prefs.lang
  if(prefs.lang!=='en')return
- const dict={'Восемь тем — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver и Frost. Тёмное, светлое и системное оформление доступны отдельно. Акцент задаёт цвет кнопок и шкалы.':'Eight themes — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver and Frost. Dark, Light and System are separate. Accent sets the button and slider color.','Сайт':'Site','При открытии Pulse':'When opening Pulse','Только вкладка':'Tab only','Последний %':'Last volume','Профиль':'Profile','Фоновая музыка':'Background music','Выкл.':'Off','Эффекты':'Effects','Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
+ const dict={'Все настройки ↗':'All settings ↗','Ленты':'Ribbon','12 тем с предпросмотром доступны на странице настроек.':'Preview all 12 themes on the settings page.','Восемь тем — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver и Frost. Тёмное, светлое и системное оформление доступны отдельно. Акцент задаёт цвет кнопок и шкалы.':'Eight themes — Midnight, Graphite, Arctic, Lavender, OLED, Carbon, Silver and Frost. Dark, Light and System are separate. Accent sets the button and slider color.','Сайт':'Site','При открытии Pulse':'When opening Pulse','Только вкладка':'Tab only','Последний %':'Last volume','Профиль':'Profile','Фоновая музыка':'Background music','Выкл.':'Off','Эффекты':'Effects','Открыть микшер в отдельном окне':'Open mixer in a separate window','Моно':'Mono','Таймер сна':'Sleep timer','Свой':'Custom','Настроить панель и перенести данные ↗':'Customize and transfer settings ↗','Расширения ↗':'Extensions ↗','Перезапустить':'Reload',...moreEN,'Вкладки':'Tabs','Эквалайзер':'Equalizer','Настройки':'Settings','Сменить тему':'Switch theme','Сохранить настройки сайта':'Save site profile','Исходный звук и отключение обработки':'Reset and disconnect','Тише':'Quieter','Громче':'Louder','Громкость в процентах':'Volume in percent','Громкость':'Volume','Двойной клик по полосе сбрасывает её':'Double-click a band to reset it','Сброс':'Reset','Оформление':'Theme','Тёмное':'Dark','Светлое':'Light','Системное':'System','Максимум':'Maximum','Шаг кнопок и колеса':'Button and wheel step','Ограничитель пиков':'Peak limiter','Включён':'Always','Выше 100%':'Above 100%','Выключен':'Off','Анимация волны':'Wave animation','Включена':'On','Выключена':'Off','Язык':'Language','Профили сайтов':'Site profiles','Ограничитель смягчает резкие пики звука. В ночном режиме сжатие работает всегда.':'The limiter softens loud peaks. Night mode always uses compression.','Звук обрабатывается на устройстве. При сильном усилении возможны искажения. Начинай с небольшой громкости.':'Audio stays on your device. High gain may distort sound. Start at low volume.'}
  for(const el of $$('body *')){
    for(const n of el.childNodes)if(n.nodeType===3&&dict[n.data])n.data=dict[n.data]
    for(const a of ['title','aria-label'])if(dict[el.getAttribute(a)])el.setAttribute(a,dict[el.getAttribute(a)])
@@ -63,9 +63,14 @@ function draw(){
  $('.ticks').hidden=hide.includes('ticks')
 
  $('#compare').setAttribute('aria-pressed',!!s.bypass)
- $('#compare').textContent=s.bypass?tr('Оригинал','Original'):'Pulse'
+ $('#compare').textContent=tr('Чистый звук','Clean audio')
  $('#compare').title=s.bypass?tr('Вернуть эффекты Pulse','Restore Pulse effects'):tr('Сравнить без эффектов, моно и баланса','Compare without effects, mono or balance')
  $('#compare').disabled=!s.bypass&&!s.mono&&!s.stable&&!s.balance&&!(s.fx||[]).some(Boolean)&&!s.eq.some(Boolean)&&s.mode!=='night'
+ const plain=$('#compare').disabled||s.bypass
+ $('#compare').setAttribute('aria-pressed',plain)
+ $('#compare').title=plain?tr('Без эффектов. Выбери пресет или включи обработку.','No effects. Choose a preset or turn processing on.'):tr('Слушать без эффектов','Bypass effects')
+ if(s.bypass)$('#compare').title=tr('Вернуть обработку','Restore effects')
+ $$('#quick43 button').forEach(b=>b.classList.toggle('selected',!s.bypass&&b.dataset.mode===s.mode))
  document.body.classList.toggle('bypass',!!s.bypass)
  $('#brand').classList.toggle('active',connected)
  $('#stable').setAttribute('aria-pressed',!!s.stable)
@@ -334,7 +339,7 @@ function renderTabs(playing,active,status){
    row.append(b,mute)
    if(active[t.id]){
      const slider=document.createElement('input')
-     slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,personal.sites[host(t.url)]?.cap||300)
+     slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,personal.sites[host(t.url)]?.cap||600)
      slider.setAttribute('aria-label',tr('Громкость','Volume')+' · '+t.title)
      fill(slider,active[t.id].vol)
      let busy=false,wanted
@@ -384,8 +389,9 @@ function renderStars(){
  }
 }
 function theme(){
+ document.documentElement.style.setProperty('--width',(prefs.width||480)+'px')
  document.documentElement.dataset.skin=prefs.theme
- document.documentElement.classList.toggle('light',['light','arctic','frost'].includes(prefs.theme)||(prefs.theme==='auto'&&system.matches))
+ document.documentElement.classList.toggle('light',['light','arctic','frost','pearl'].includes(prefs.theme)||(prefs.theme==='auto'&&system.matches))
  document.documentElement.classList.toggle('mini',!!prefs.compact&&!$('main').hidden)
  document.documentElement.dataset.accent=prefs.accent
  const custom=prefs.accent==='custom'&&personal.color
@@ -458,6 +464,14 @@ async function init(){
  const panel=noMix&&start==='mix'?'eq':start
  $('[data-tab='+panel+']').click()
  renderStars()
+ const parts={visual:$('canvas'),volume:$('#scale43'),modes:$('.modes13')}
+ for(const k of personal.order||Object.keys(parts))$('.hero').append(parts[k])
+ for(const key of personal.stars){
+   const p=key.startsWith('@')?library[key.slice(1)]:{mode:key,eq:presets[key]||extraEQ[key]}
+   if(!p?.eq)continue
+   const b=button(titleOf(key,prefs.lang),()=>change({amount:100,...p}))
+   b.dataset.mode=key;b.title=b.textContent;$('#quick43').append(b)
+ }
  tabs()
  await setupRecall()
  chrome.tabs.onUpdated.addListener((id,info)=>{if(id!==tab.id&&['audible','title','mutedInfo','url'].some(k=>k in info))refreshTabs()})
@@ -513,4 +527,4 @@ async function setupRecall(){
  const background=parseInt(bg.value)||0
  if(background||patch.eq||patch.vol!=null&&patch.vol!==100)await change({...patch,site,background})
 }
-init().catch(warn)
+init().then(pickers).catch(warn)

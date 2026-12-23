@@ -49,7 +49,7 @@ async function init(){
  lang=config.prefs.lang
  document.documentElement.dataset.skin=config.prefs.theme
  document.documentElement.classList.toggle('eco',config.prefs.eco)
- light=['light','arctic','frost'].includes(config.prefs.theme)||(config.prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)
+ light=['light','arctic','frost','pearl'].includes(config.prefs.theme)||(config.prefs.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)
  document.documentElement.classList.toggle('light',light)
  document.documentElement.lang=lang
  if(lang==='en')document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset.en)
@@ -135,4 +135,4 @@ async function init(){
    location.reload()
  }
 }
-init().catch(()=>note('Pulse · Ошибка загрузки / Unable to load'))
+init().then(preferences43).catch(()=>note('Pulse · Ошибка загрузки / Unable to load'))

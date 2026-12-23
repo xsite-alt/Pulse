@@ -1,3 +1,10 @@
+// На шкале «На слух» половина и удвоение соответствуют примерно −10 и +10 дБ.
+// После 200% уменьшаем наклон, чтобы к 600% выйти на шестикратное усиление.
+function levelGain(vol,curve){
+ const x=Math.min(6,Math.max(0,vol/100))
+ if(curve!=='ear')return x
+ return x<=2?x**(Math.log2(10)/2):Math.sqrt(10)+(6-Math.sqrt(10))*(x-2)/4
+}
 const channels = new Map()
 const masters=[100,100],beforeDim=[null,null]
 function peakOf(ch){
@@ -161,12 +168,21 @@ async function update(ch,s) {
   const fx=s.fx||[0,0,0,0,0]
   ch.rack.apply(fx)
   const night=s.bypass?0:(fx[4]||(s.mode==='night'?100:0))
-  const limit=!!night||s.limit==='on'||(s.limit==='boost'&&s.vol>100)
-  const guarded=limit||(s.limit!=='off'&&(fx.some(Boolean)||s.stable||(amount>0&&s.eq.some(v=>v>0))))
+  const limit=!!night
+  const guarded=limit||s.limit==='on'||(s.limit!=='off'&&(s.vol>100||(!s.bypass&&(fx.some(Boolean)||s.stable||(amount>0&&s.eq.some(v=>v>0))))))
+  if(guarded&&!ch.peakReady){
+    ch.peakReady=true
+    try{
+      await ctx.audioWorklet.addModule('peak.js')
+      ch.guard.disconnect()
+      ch.guard=new AudioWorkletNode(ctx,'pulse-peak',{outputChannelCount:[2]})
+    }catch{/* Если AudioWorklet недоступен, остаётся мягкое ограничение WaveShaper. */}
+  }
   if(ch.limited!==limit||ch.guarded!==guarded) {
     gain.disconnect()
     comp.disconnect()
     ch.guard.disconnect()
+    if(!guarded)ch.guard.port?.postMessage("reset")
     let out=limit?gain.connect(comp):gain
     if(guarded)out=out.connect(ch.guard)
     out.connect(ch.sleep)
@@ -179,12 +195,12 @@ async function update(ch,s) {
     for(const [key,val] of Object.entries(params))comp[key].setTargetAtTime(val,time,.015)
     ch.night=night
   }
-  const value=s.mute||s.mixerMuted?0:s.vol/100*(s.game?(s.duck??35)/100:1)
+  const value=s.mute||s.mixerMuted?0:levelGain(s.vol,s.curve)*(s.game?(s.duck??35)/100:1)
   const before=ch.state
   if(!before||value!==ch.target){
     const soft=before?(before.mixerMuted!==s.mixerMuted||before.mute!==s.mute||before.game!==s.game):(s.mute||s.game)
     gain.gain.cancelAndHoldAtTime(time)
-    if(!before&&soft)gain.gain.setValueAtTime(Math.min(1,s.vol/100),time)
+    if(!before&&soft)gain.gain.setValueAtTime(Math.min(1,levelGain(s.vol,s.curve)),time)
     gain.gain.linearRampToValueAtTime(value,time+(soft?(s.fade??400)/1000:.025))
     ch.target=value
   }

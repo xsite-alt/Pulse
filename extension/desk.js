@@ -119,7 +119,7 @@ function card(t,playing,muted=false){
  const a=active[t.id]
  if(!muted&&a){
    const line=node('div','row track'),slider=node('input',''),out=node('output','')
-   slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,sites[host(t.url)]?.cap||300)
+   slider.type='range';slider.min=1;slider.max=Math.min(prefs.max,sites[host(t.url)]?.cap||600)
    slider.setAttribute('aria-label',tr('Громкость','Volume')+' · '+name)
    function fill(v){
      slider.value=v
@@ -257,7 +257,7 @@ async function init(){
  const root=document.documentElement
  root.lang=prefs.lang
  root.dataset.skin=prefs.theme;root.classList.toggle('eco',prefs.eco)
- const light=['light','arctic','frost'].includes(prefs.theme)||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
+ const light=['light','arctic','frost','pearl'].includes(prefs.theme)||prefs.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  root.classList.toggle('light',light)
  root.dataset.accent=prefs.accent
  if(prefs.accent==='custom'&&data.personal?.color)root.style.setProperty('--accent',legible(data.personal.color,light))
@@ -288,7 +288,7 @@ function plan(entries){
  return entries.flatMap(e=>{
    const r=rows.find(r=>r.site===e.site&&(e.id==null||e.id===r.id))
    if(!r)return []
-   const vol=Math.min(e.vol,prefs.max,sites[e.site]?.cap||300)
+   const vol=Math.min(e.vol,prefs.max,sites[e.site]?.cap||600)
    return [{site:e.site,id:r.id,vol,from:r.state.vol}]
  })
 }
@@ -394,4 +394,4 @@ function initScenes(){
    }catch(e){warn(e)}
  }
 }
-init().catch(warn)
+init().then(pickers).catch(warn)

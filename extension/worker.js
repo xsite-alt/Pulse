@@ -29,7 +29,7 @@ async function run({op,id,patch}) {
  }
  const data=await chrome.storage.local.get(['prefs','personal'])
  const p={...defaults,...data.prefs}
- const maxFor=site=>Math.min(p.max,data.personal?.sites?.[site]?.cap||300)
+ const maxFor=site=>Math.min(p.max,data.personal?.sites?.[site]?.cap||600)
  if(op==='ended'||op==='stop'){
    if(op==='stop'&&await exists())await audio('stop',id)
    const remaining=await states()
@@ -60,8 +60,8 @@ async function run({op,id,patch}) {
  }
  if(op==='limits'){
    for(const [key,current] of Object.entries(all)){
-     if(current.vol<=maxFor(current.site)&&current.limit===p.limit&&current.duck===p.duck&&current.fade===p.fade)continue
-     current.limit=p.limit;current.duck=p.duck;current.fade=p.fade
+     if(current.vol<=maxFor(current.site)&&current.curve===p.curve&&current.limit===p.limit&&current.duck===p.duck&&current.fade===p.fade)continue
+     current.curve=p.curve;current.limit=p.limit;current.duck=p.duck;current.fade=p.fade
      current.vol=Math.min(current.vol,maxFor(current.site))
      await audio('set',+key,{state:current})
      await badge(+key,current)
@@ -69,12 +69,12 @@ async function run({op,id,patch}) {
    return true
  }
  if(op==='prefs'){
-   const changed=p.limit!==patch.limit||p.max!==patch.max||p.duck!==patch.duck||p.fade!==patch.fade
+   const changed=p.curve!==patch.curve||p.limit!==patch.limit||p.max!==patch.max||p.duck!==patch.duck||p.fade!==patch.fade
    Object.assign(p,patch)
    await chrome.storage.local.set({prefs:p})
    if(!changed)return true
    for(const [num,s] of Object.entries(all)){
-     s.limit=p.limit;s.fade=p.fade;s.duck=p.duck
+     s.curve=p.curve;s.limit=p.limit;s.fade=p.fade;s.duck=p.duck
      s.vol=clamp(s.vol,maxFor(s.site))
      await audio('set',+num,{state:s})
      await badge(+num,s,p)
@@ -87,7 +87,7 @@ async function run({op,id,patch}) {
  const previous=all[id]?.vol,wasBackground=all[id]?.background
  const s=all[id]||initial()
  const mixerMuted=!!s.mixerMuted
- Object.assign(s,patch,{privateMode:!!tab.incognito,mixerMuted,limit:p.limit,site,fade:p.fade,duck:p.duck})
+ Object.assign(s,patch,{privateMode:!!tab.incognito,mixerMuted,curve:p.curve,limit:p.limit,site,fade:p.fade,duck:p.duck})
  s.vol=clamp(s.vol,maxFor(s.site))
  let token
  if(!all[id]){

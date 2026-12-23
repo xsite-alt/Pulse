@@ -177,6 +177,10 @@ const palettes=[
  ['#1b2028','#2b323d','#424e60','#e0ebfa','#bdc7d6','#f6f8fc'],
  ['#e9eff6','#fcfdff','#dbeaff','#095aba','#49617c','#15263a'],
  ['#000','#090909','#13312c','#8eead7','#b4bcb9','#f4f7ff']
+,['#181b3a','#222544','#363566','#7beed8','#c2beec','#fff'],
+ ['#fff1f6','#fffaff','#f7dfea','#ac265c','#674054','#291022'],
+ ['#2e162b','#431f36','#653446','#ffb775','#ebbdac','#fff6ea'],
+ ['#051e19','#0e2e27','#165043','#89ecb0','#acd5c6','#f1fff5']
 ]
 switcher('skins',(i,label)=>{
  const el=$('demo');el.dataset.skin=label

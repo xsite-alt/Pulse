@@ -103,7 +103,7 @@ aside small{line-height:1.32}
 body:has(aside:not([hidden])){max-height:596px;overflow-y:auto;scrollbar-width:thin}
 aside label select{max-width:50%;min-width:0}
 @media(max-width:397px){
- body:has(aside:not([hidden])){width:100vw;padding:9px}
+ body:has(aside:not([hidden])){padding:9px}
  aside .seg button,aside label{font-size:12px;padding-inline:3px}
  aside footer button{padding-inline:3px}
 }

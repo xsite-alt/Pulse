@@ -9,7 +9,7 @@ function wave(){
  hero.style.removeProperty('--glow')
  c.hidden=kind==='off'||personal.hidden?.includes('wave')
  if(prefs.compact||c.hidden||document.hidden||$('main').hidden)return
- const motion=!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const motion=prefs.fps!==0&&!prefs.eco&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  const color=getComputedStyle(hero).getPropertyValue('--accent').trim()
  const grad=g.createLinearGradient(0,0,680,0)
  grad.addColorStop(0,color+'00');grad.addColorStop(.25,color)
@@ -18,10 +18,10 @@ function wave(){
  function paint(now){
    if(version!==stamp)return
    if(motion)frame=requestAnimationFrame(paint)
-   if(motion&&now-last<(connected?40:80))return
+   if(motion&&now-last<(connected?(prefs.fps===60?16:32):65))return
    last=now
    if(motion&&connected&&now>next&&!pending){
-     next=now+150;pending=true
+     next=now+95;pending=true
      chrome.runtime.sendMessage({to:'audio',op:'levels',id:tab.id}).then(d=>{
        if(Array.isArray(d))data=d
      }).catch(()=>{}).finally(()=>pending=false)
@@ -31,7 +31,17 @@ function wave(){
    const t=motion?now*.001:0
    g.clearRect(0,0,680,84)
    g.strokeStyle=g.fillStyle=grad
-   if(kind==='bars'){
+   if(kind==='ribbon'){
+     for(let j=0;j<3;j++){
+       g.beginPath()
+       for(let x=0;x<=680;x+=3){
+         const u=x/680,a=Math.sin(Math.PI*u),v=(data[Math.min(31,Math.floor(32*u))]||0)/255
+         g.lineTo(x,42+a*(13+power*16+v*7)*Math.sin(u*14-t*(1.4+j*.45)+j*.9))
+       }
+       g.globalAlpha=.85;g.lineWidth=1.8;g.stroke()
+       g.lineTo(680,42);g.lineTo(0,42);g.globalAlpha=.22;g.fill()
+     }
+   }else if(kind==='bars'){
      for(let i=0;i<53;i++){
        const h=4+Math.max(0,Math.sin(i*.4+t)*7)+(data[Math.abs(i-26)]||0)*.25
        g.beginPath();g.roundRect(12+i*12.5,42-h/2,6,h,3);g.fill()

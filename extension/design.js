@@ -35,7 +35,7 @@ function drawFX(){
    fill(el,n);el.nextElementSibling.textContent=n+'%'
    el.disabled=i===2&&!!s.mono
  })
- $('#fxHelp').textContent=s.bypass?tr('Нажми «Оригинал» для возврата','Tap Original to restore'):s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Нажми Pulse для сравнения','Tap Pulse to compare')
+ $('#fxHelp').textContent=s.bypass?tr('Нажми «Чистый звук» для возврата','Tap Clean audio to restore'):s.mono?tr('Для ширины отключи моно','Disable mono to adjust width'):tr('Нажми Pulse для сравнения','Tap Pulse to compare')
  $('#fxReset').disabled=!fx.some(Boolean)&&s.mode!=='night'
  $('[data-tab=fx]').classList.toggle('lit',fx.some(Boolean)&&!s.bypass)
 }

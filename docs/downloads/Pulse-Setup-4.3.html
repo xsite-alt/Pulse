@@ -1,0 +1,326 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulse</title><style>.setupPage{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 30% 0,#1d3553,transparent 67%),#0b1019;color:#eff5ff}
+.setupPage.bright{background:#eff5fc}
+#wizard,#soundSetup{--wbg:#131c2b;--wfg:#f1f6ff;--wmuted:#afbed5;--waccent:#9cd8ff;--wsurface:#1e2b40;--wline:#324560;--wbutton:#0c1f30}
+.bright #wizard,.light #wizard,.light #soundSetup{--wbg:#f8fbff;--wfg:#101f35;--wmuted:#526783;--waccent:#146abc;--wsurface:#eaf2fb;--wline:#cbdfef;--wbutton:white}
+#soundSetup{margin:auto;padding:0;width:min(94vw,468px);max-height:94svh;border-radius:26px;background:var(--wbg);border:0}
+#soundSetup::backdrop{background:#030713bf;backdrop-filter:blur(9px)}
+#wizard,#wizard *{box-sizing:border-box}
+#wizard{width:min(94vw,468px);max-height:94svh;overflow-y:auto;scrollbar-width:thin;padding:clamp(17px,4vw,28px);color:var(--wfg);background:linear-gradient(150deg,color-mix(in srgb,var(--waccent) 7%,var(--wbg)),var(--wbg) 52%);border:1px solid var(--wline);border-radius:26px;box-shadow:0 32px 100px #0003;font:15px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+#wizard button,#wizard input{font:inherit;color:inherit;min-width:0}
+#wizard button{font-weight:550;font-size:14px;padding:12px 14px;cursor:pointer;border:1px solid transparent;border-radius:15px;background:var(--wsurface)}
+#wizard button:disabled{opacity:.6}
+#wizard button:hover{border-color:var(--waccent)}
+#wizard button:focus-visible,#wizard input:focus-visible{outline:2px solid var(--waccent)}
+#wizard .wHead,#wizard .wActions,#wizard .wSteps,#wizard .wClips,#wizard .inline,#wizard .wCodeForm,#wizard .wVolume{display:flex;align-items:center;gap:8px}
+#wizard .wHead strong{font-size:21px;letter-spacing:-1px}
+#wizard .wHead strong:before{content:'';display:inline-block;vertical-align:middle;margin:0 12px 4px 8px;width:4px;height:24px;border-radius:6px;background:var(--waccent);box-shadow:-7px 0 0 -1px var(--waccent),7px 0 0 -1px var(--waccent);transform:scaleY(.88)}
+#wizard .wSkip,#wizard .wCopy{background:none;color:var(--wmuted);padding:7px;font-size:13px}
+#wizard .wStep{margin-left:auto;color:var(--waccent);font-size:13px}
+#wizard .wSteps{margin-top:20px;gap:6px}
+#wizard .wSteps i{flex:1;height:4px;border-radius:4px;background:var(--wline)}
+#wizard .wSteps .done{background:var(--waccent)}
+#wizard h2{font-size:clamp(23px,5vw,30px);letter-spacing:-1px;line-height:1.13;margin:24px 0 20px}
+#wizard .wList{display:grid;gap:9px}
+#wizard .wOption{display:flex;align-items:center;text-align:left;gap:14px;justify-content:flex-start;padding:14px}
+#wizard .wOption strong{font-size:16px}
+#wizard small,#wizard p,#wizard .wVolume{display:block;color:var(--wmuted);font-size:13px;line-height:1.45;font-weight:400;margin:3px 0 0}
+#wizard .wOption[aria-pressed=true],#wizard .wClips [aria-pressed=true],#wizard .wCompare[aria-pressed=true]{color:var(--waccent);border-color:var(--waccent);background:color-mix(in srgb,var(--waccent) 11%,var(--wbg))}
+#wizard .wIcon{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:13px;color:var(--waccent);background:var(--wbg)}
+#wizard svg{width:22px;height:22px}
+#wizard .wActions button,#wizard .wClips button,#wizard .inline button{flex:1;justify-content:center;text-align:center;padding-inline:6px}
+#wizard .wActions .wNext,#wizard .wListen{background:var(--waccent);color:var(--wbutton);flex:2}
+#wizard .wActions .wBack{flex:1}
+#wizard .wBottom{margin-top:20px}
+#wizard .wCodeForm{margin:18px 0 0}
+#wizard .wCodeForm input{flex:1;font-size:16px;background:var(--wbg);border:1px solid var(--wline);border-radius:14px;padding:11px 12px}
+#wizard .wCodeForm input::placeholder{color:var(--wmuted);font-size:13px}
+#wizard .wMessage:not(:empty){margin-top:12px;font-size:13px;color:var(--waccent)}
+#wizard .wResult{background:var(--wsurface);border-radius:20px;padding:18px 12px;text-align:center;margin-bottom:17px}
+#wizard .wResult strong{display:block;font-size:clamp(32px,9vw,46px);color:var(--waccent);letter-spacing:2px;font-variant-numeric:tabular-nums;user-select:all;margin:10px 0 0}
+#wizard .wBars{height:76px;display:flex;gap:3px;align-items:center}
+#wizard .wBars i{flex:1;border-radius:4px;background:linear-gradient(var(--waccent),#917ee6)}
+#wizard .wClips{margin-bottom:12px}
+#wizard .wClips button{font-size:13px;padding:8px}
+#wizard .wVolume{display:flex;margin:15px 0}
+#wizard input[type=range]{flex:1;accent-color:var(--waccent)}
+@keyframes pulse30{to{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:no-preference){:root:not(.eco) #wizard .live i{animation:pulse30 .65s infinite alternate ease-in-out}}
+@media(max-width:370px){#wizard button{font-size:13px;padding:10px 7px}#wizard .wOption{padding:10px}#wizard .wClips button{font-size:12px}}
+#soundSetup{max-width:94vw}
+#soundSetup #wizard{width:100%}
+#wizard .wList.inline{display:flex}
+</style></head>
+<body class="setupPage"><div id="wizard"></div>
+<script>// Shared by the extension and the local listening room. Inputs and outputs are stereo.
+function createPulseRack(ctx,source){
+ const input=ctx.createGain()
+ input.channelCount=2;input.channelCountMode='explicit'
+ source.connect(input)
+ let tail=input
+ function filter(type,hz,q){
+   const node=ctx.createBiquadFilter()
+   node.type=type;node.frequency.value=hz;node.Q.value=q
+   tail=tail.connect(node)
+   return node
+ }
+ const low=filter('lowshelf',120,.7),body=filter('peaking',330,.85)
+ const voice=filter('peaking',2700,.78),silk=filter('highshelf',5400,.7)
+ const split=ctx.createChannelSplitter(2),output=ctx.createChannelMerger(2)
+ tail.connect(split)
+ // Add the side signal with opposite polarity to L/R. A centered voice stays centered.
+ const cross=[],direct=[]
+ for(let i=0;i<2;i++){
+   direct[i]=ctx.createGain();cross[i]=ctx.createGain();cross[i].gain.value=0
+   split.connect(direct[i],i).connect(output,0,i)
+   split.connect(cross[i],i).connect(output,0,1-i)
+ }
+ let before=''
+ function apply(fx){
+   const [clarity,bass,width,soft]=fx
+   const key=fx.join()
+   if(key===before)return
+   before=key
+   const set=(param,v)=>param.setTargetAtTime(v,ctx.currentTime,.018)
+   set(low.gain,bass*.08);set(body.gain,-clarity*.035)
+   set(voice.gain,clarity*.045);set(silk.gain,-soft*.095)
+   for(let i=0;i<2;i++){
+     set(direct[i].gain,1+width*.0035)
+     set(cross[i].gain,-width*.0035)
+   }
+ }
+ return {output,apply}
+}
+function nightParameters(amount){
+ const n=amount/100
+ return {threshold:-8-19*n,ratio:1+5*n,knee:3+7*n,attack:.003+n*.005,release:.18+.18*n}
+}
+</script><script>// Night Drive. Two original looping stems rendered locally once on first play.
+function compose(ctx){
+ const rate=24000,bar=2.4,length=rate*bar*8
+ let seed=752
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)*2-1
+ const buffers=[0,1].map(()=>ctx.createBuffer(2,length,rate))
+ function note(stem,start,duration,midi,amp,pan,style){
+   const l=buffers[stem].getChannelData(0),r=buffers[stem].getChannelData(1)
+   const f=2*Math.PI*440*2**((midi-69)/12),a=Math.round(start*rate)
+   const L=amp*Math.sqrt((1-pan)/2),R=amp*Math.sqrt((1+pan)/2)
+   let noise=0
+   for(let j=0;j<duration*rate;j++){
+     const t=j/rate,x=f*t,q=t/duration
+     let y
+     if(style===0)y=(Math.sin(x)+.25*Math.sin(2.002*x)+.1*Math.sin(3*x))*Math.exp(-3*q)*Math.min(t*32,1)
+     if(style===1)y=(Math.sin(x)+.38*Math.sin(2*x)+.13*Math.sin(4*x))*Math.exp(-5*q)*Math.min(t*150,1)
+     if(style===2)y=(Math.sin(x)+.28*Math.sin(2*x))*Math.exp(-1.7*q)*Math.min(t*110,1)
+     if(style===3)y=Math.sin(t*300+27*(1-Math.exp(-t*38)))*Math.exp(-6*q)
+     if(style===4){const v=random();y=(v-noise)*Math.exp(-6*q);noise=v}
+     const k=(a+j)%length
+     y*=Math.min(1,Math.max(0,1-q)*10)
+     l[k]+=y*L;r[k]+=y*R
+   }
+ }
+ const chords=[[50,57,60,65,69],[46,53,57,62,65],[41,48,55,57,60],[48,55,58,62,67]]
+ for(let i=0;i<8;i++){
+   const time=bar*i,c=chords[i%4],v=[.42,.42,1,1,.28,.28,.85,.85][i]
+   for(let n=1;n<5;n++)note(0,time+n*.012,2.85,c[n],.095*v,n%2?.6:-.6,0)
+   for(const [j,n] of [[0,4],[1.5,3],[2.5,2],[4,3],[6,4],[7,2]]){
+     note(0,time+j*.3,.94,c[n]+12,.117*v,Math.sin(j+i)*.52,1)
+     note(0,time+j*.3+.45,.75,c[n]+12,.031*v,-.65,1)
+   }
+   for(const b of [0,1.2,1.8])note(1,time+b,.61,c[0]-12,.185*v,0,2)
+   for(const b of [0,.93,1.2,2.1])note(1,time+b,.31,0,.26*v,0,3)
+   for(let j=0;j<8;j++)note(1,time+j*.3,.12,0,(j%2?.04:.015)*v,j%2?.55:-.55,4)
+   for(const b of [.6,1.8])note(1,time+b,.2,0,.096*v,-.2,4)
+ }
+ return buffers
+}
+</script><script>// P3 codes encode four choices, not user or device identifiers.
+function pulseRecipe(d,c,t,p){
+ const base=[
+  [1,1,0,0,-1,0,0,1,1,0],
+  [-3,-2,-1,0,0,1,2,1,0,-1],
+  [-2,-1,0,0,0,1,1,1,0,0],
+  [-2,-1,0,1,0,1,2,2,0,0]
+ ][c]
+ const amount=[.55,1,1.35][p]
+ const shape=[[0,0,0,0,0,0,0,0,0,0],[2,2,1,0,0,0,0,0,0,0],[-1,-1,-1,0,0,1,1,1,0,-1]][t]
+ const eq=base.map((n,i)=>Math.round((n+shape[i])*amount))
+ const fx=[
+   [0,21,12,8][c]+[0,0,25][t],
+   [6,0,4,0][c]+[0,32,0][t]+(d===1?5:0),
+   (d?4:16)+[9,0,5,14][c],
+   (d?4:11)+(t===2?6:0),
+   0
+ ].map(n=>Math.round(n*amount))
+ return {eq,fx,mode:'custom',amount:100,stable:false,kind:['music','speech','auto','auto'][c],speed:'normal',strength:2,balance:0,mono:false}
+}
+function readPulseCode(text){
+ const m=String(text).trim().toUpperCase().match(/^(?:P3[- ]?)?([12])([1-4])([1-3])([1-3])$/)
+ return m?m.slice(1).map(x=>Number(x)-1):null
+}
+function pulseCode(choices){return 'P3-'+choices.map(x=>x+1).join('')}
+</script><script>function createWizard(root,en,onClose,onSave){
+ const tr=(ru,eng)=>en?eng:ru
+ const el=(tag,cls,text)=>{
+   const node=document.createElement(tag)
+   node.className=cls
+   if(text!==undefined)node.textContent=text
+   return node
+ }
+ const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
+ const questions=tr(['Как ты слушаешь звук?','Что включаешь чаще?','Что хочется подчеркнуть?','Сравни звучание','Твой пресет готов'],['How do you listen?','What do you play most?','What should stand out?','Compare the sound','Your preset is ready'])
+ const options=tr([['Наушники','Колонки'],['Музыка','Видео и речь','Стримы','Игры'],['Баланс','Бас','Голос'],['Мягко','Средне','Ярко']],[['Headphones','Speakers'],['Music','Video and speech','Streams','Games'],['Balanced','Bass','Voice'],['Subtle','Medium','Strong']])
+ const hints=tr([['Больше пространства между каналами','Умеренная ширина стерео'],['Мелодия и детали','Разборчивые диалоги','Голос и фон','Шаги и окружение'],['Ровное звучание','Больше низких частот','Яснее слова']], [['Wider stereo image','Subtle stereo widening'],['Melody and detail','Clear dialogue','Voice and background','Footsteps and ambience'],['Even tone','More low end','Clearer words']])
+ const icons=['M4 16v-4a8 8 0 0 1 16 0v4M4 13h4v7H5l-1-1zM20 13h-4v7h3l1-1z','M5 3h14v18H5zM15.5 14a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M12 7h.1','M9 17V6l11-3v13M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M3 5h18v14H3zM10 9l5 3-5 3z','M3 10v4m5-8v12m4-15v18m4-15v12m5-8v4','M7 6h10q4 0 5 11-1 4-6-1H8q-6 5-6 1Q3 6 7 6M6 11h4m-2-2v4m8-3h.1m2 2h.1','M4 8h16M4 16h16M9 5v6M15 13v6','M3 12q4-13 9 0t9 0','M8 6a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM5 11a7 7 0 1 0 14 0M12 18v4']
+ let choice=[0,0,0,1],step=0,audio=null,playing=false,bypass=false,section=0,volume=24
+ const code=()=>pulseCode(choice),tone=()=>pulseRecipe(...choice)
+ const q=sel=>root.querySelector(sel)
+ function stop(){
+   playing=false
+   if(step===3&&q(".wListen"))paint()
+   if(audio){audio.ctx.close().catch(()=>{});audio=null}
+ }
+ function updateAudio(){
+   if(!audio)return
+   const {ctx,rack,eq,dry,wet,out,nodes,begin}=audio
+   const curve=tone()
+   rack.apply(curve.fx)
+   const set=(p,n)=>p.setTargetAtTime(n,ctx.currentTime,.018)
+   eq.forEach((f,i)=>set(f.gain,curve.eq[i]))
+   set(wet.gain,bypass?0:1);set(dry.gain,bypass?1:0)
+   set(out.gain,volume/100)
+   if(section!==audio.section){
+     const start=ctx.currentTime+.02
+     for(const n of nodes)n.stop(start)
+     audio.nodes=begin(start)
+     audio.section=section
+   }
+ }
+ async function play(){
+   if(!audio){
+     const ctx=new AudioContext()
+     const src=ctx.createGain(),rack=createPulseRack(ctx,src),dry=ctx.createGain(),wet=ctx.createGain(),out=ctx.createGain()
+     out.gain.value=dry.gain.value=0
+     src.connect(dry).connect(out)
+     let tail=rack.output
+     const eq=[31,62,125,250,500,1000,2000,4000,8000,16000].map((freq,i)=>{
+       const f=ctx.createBiquadFilter();f.type=i===0?'lowshelf':i===9?'highshelf':'peaking'
+       f.frequency.value=freq;f.Q.value=1.35;tail=tail.connect(f);return f
+     })
+     tail.connect(wet).connect(out);out.connect(ctx.destination)
+     const buffers=compose(ctx)
+     function begin(time){
+       return buffers.map((buffer,i)=>{
+         const n=ctx.createBufferSource(),g=ctx.createGain()
+         n.buffer=buffer;n.loop=true;n.loopStart=section*4.8;n.loopEnd=n.loopStart+4.8
+         g.gain.value=[[1,.45],[.42,1],[.8,.8]][section][i]
+         n.connect(g).connect(src);n.start(time,n.loopStart)
+         return n
+       })
+     }
+     audio={ctx,eq,rack,dry,wet,out,nodes:begin(ctx.currentTime+.03),section,begin}
+   }
+   updateAudio()
+   if(playing)await audio.ctx.suspend()
+   else await audio.ctx.resume()
+   if(!audio)return
+   playing=!playing;paint()
+ }
+ function paint(){
+   root.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.choice)===choice[step]))
+   if(step!==3)return
+   q('.wListen').textContent=playing?tr('Ⅱ Пауза','Ⅱ Pause'):tr('▶ Слушать','▶ Play')
+   q('.wCompare').textContent=bypass?tr('Оригинал','Original'):'Pulse'
+   q('.wCompare').setAttribute('aria-pressed',bypass)
+   root.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.clip===section))
+   q('.wBars').classList.toggle('live',playing)
+   const t=tone()
+   root.querySelectorAll('.wBars i').forEach((n,i)=>n.style.height=(14+Math.abs(Math.cos(i*.34))*40+(bypass?0:Math.abs(t.eq[i%10])*6))+'%')
+ }
+ function go(n){
+   if(n!==3)stop()
+   step=n;root.replaceChildren()
+   const head=el('div','wHead')
+   head.append(el('strong','','Pulse'),el('span','wStep',step===4?'✓':(step+1)+' / 4'),btn(step===4?tr('Закрыть','Close'):tr('Пропустить','Skip'),'wSkip',()=>{stop();onClose()}))
+   const progress=el('div','wSteps')
+   for(let i=0;i<4;i++)progress.append(el('i',i<=step?'done':''))
+   root.append(head,progress,el('h2','',questions[step]))
+   const msg=el('div','wMessage')
+   msg.setAttribute('role','status')
+   if(step<4){
+     const list=el('div','wList'+(step===3?' inline':''))
+     options[step].forEach((name,i)=>{
+       const button=btn('','wOption',()=>{choice[step]=i;updateAudio();paint()})
+       button.dataset.choice=i
+       if(step!==3){
+         const icon=el('div','wIcon')
+         icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[[0,2,6][step]+i]+'"/></svg>'
+         const label=el('div','')
+         label.append(el('strong','',name),el('small','',hints[step][i]))
+         button.append(icon,label)
+       }else button.textContent=name
+       list.append(button)
+     })
+     root.append(list)
+     if(step===0){
+       const form=el('form','wCodeForm'),input=el('input','')
+       input.placeholder=tr('Код с телефона','Code from phone');input.maxLength=12
+       input.setAttribute('aria-label',input.placeholder)
+       const submit=el('button','wUse',tr('Применить','Use code'))
+       form.append(input,submit)
+       form.onsubmit=e=>{
+         e.preventDefault()
+         const v=readPulseCode(input.value)
+         if(!v){msg.textContent=tr('Проверь код, например P3-1212.','Check the code, e.g. P3-1212.');return}
+         choice=v;go(3)
+       }
+       root.append(form,el('small','',tr('Уже прошёл мастер на сайте? Введи код пресета или просто нажми «Дальше».','Already used the website? Enter your preset code or just tap Next.')))
+     }
+     if(step===3){
+       const bars=el('div','wBars')
+       for(let i=0;i<47;i++){const bar=el('i','');bar.style.animationDelay=-i*.137+'s';bars.append(bar)}
+       const clips=el('div','wClips')
+       tr(['Мелодия','Ритм','Вместе'],['Melody','Beat','Mix']).forEach((name,i)=>{
+         const b=btn(name,'',()=>{section=i;updateAudio();paint()})
+         b.dataset.clip=i;clips.append(b)
+       })
+       const controls=el('div','wActions')
+       controls.append(btn('','wListen',async e=>{
+         const b=e.currentTarget;b.disabled=true
+         try{await play()}catch{stop();msg.textContent=tr('Звук недоступен. Можно сохранить без прослушивания.','Playback unavailable. You can still save.')}finally{b.disabled=false}
+       }),btn('','wCompare',()=>{bypass=!bypass;updateAudio();paint()}))
+       const row=el('label','wVolume',tr('Громкость','Volume')),range=el('input','')
+       range.type='range';range.min=0;range.max=100;range.value=volume
+       range.oninput=()=>{volume=+range.value;updateAudio()}
+       row.append(range);root.append(bars,clips,controls,row,el('small','',tr('Нажми Pulse или «Оригинал», чтобы сравнить. Сохранится звук Pulse.','Tap Pulse or Original to compare. The Pulse version is saved.')))
+     }
+   }else{
+     const label=el('div','wResult')
+     label.append(el('small','',choice.map((v,i)=>options[i][v]).join(' · ')),el('strong','',code()))
+     label.append(btn(tr('Скопировать код','Copy code'),'wCopy',async()=>{
+       try{await navigator.clipboard.writeText(code());msg.textContent=tr('Код скопирован','Copied')}
+       catch{msg.textContent=tr('Запиши код или сделай скриншот.','Write down the code or take a screenshot.')}
+     }))
+     root.append(label,el('p','',onSave?tr('Сохрани пресет и выбери его в эквалайзере нужной вкладки.','Save and select the preset in the equalizer of your tab.'):tr('На ПК открой Pulse → Настройки → Мастер звука и введи код. Можно просто сделать скриншот.','On your PC, open Pulse → Settings → Sound setup and enter this code. A screenshot works too.')))
+   }
+   const actions=el('div','wActions wBottom')
+   if(step>0)actions.append(btn(tr('Назад','Back'),'wBack',()=>{bypass=false;go(step-1)}))
+   const next=btn(step<3?tr('Дальше','Next'):step===3?tr('Получить пресет','Get preset'):onSave?tr('Сохранить в Pulse','Save in Pulse'):tr('Скачать JSON','Download JSON'),'wNext',async()=>{
+     if(step<4){go(step+1);return}
+     if(onSave){
+       next.disabled=true
+       try{const text=await onSave(code(),tone());if(text)msg.textContent=text;else next.disabled=false}
+       catch{next.disabled=false;msg.textContent=tr('Не удалось сохранить пресет.','Could not save preset.')}
+     }else{
+       const a=el('a','')
+       a.download='Pulse-'+code()+'.json'
+       a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Pulse preset',schema:1,name:'Pulse '+code(),tone:tone()})],{type:'application/json'}))
+       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+     }
+   })
+   actions.append(next);root.append(actions,msg);paint();root.scrollTop=0
+ }
+ go(0)
+ window.addEventListener('pagehide',stop)
+ return {stop}
+}
+</script><script>createWizard(document.getElementById('wizard'),location.search.includes('lang=en'),()=>location.reload())</script></body></html>
